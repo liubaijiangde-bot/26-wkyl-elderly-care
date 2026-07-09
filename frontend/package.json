@@ -1,9 +1,0 @@
-{
-  "name": "ruoyi-frontend",
-  "version": "1.0.0",
-  "scripts": {
-    "dev": "cd ruo-yi-vue3-master && npm run dev",
-    "build:prod": "cd ruo-yi-vue3-master && npm run build:prod",
-    "install": "cd ruo-yi-vue3-master && npm install"
-  }
-}
