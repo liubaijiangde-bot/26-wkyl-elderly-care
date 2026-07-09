@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.zzyl.common.core.redis.RedisCache;
 import com.zzyl.common.utils.bean.BeanUtils;
 import com.zzyl.nursing.domain.NursingProjectPlan;
 import com.zzyl.nursing.dto.NursingPlanDto;
@@ -32,6 +33,10 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
 
     @Autowired
     private NursingProjectPlanMapper nursingProjectPlanMapper;
+
+    @Autowired
+    private RedisCache redisCache;
+    private static final String CACHE_KEY_PREFIX = "nursingPlan:all";
 
     /**
      * 查询护理计划
@@ -88,7 +93,9 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
         int rows = nursingProjectPlanMapper.insertBatch(projectPlans, nursingPlan.getId());
 
         // 3.返回结果
-        return rows > 0 ? 1 : 0;
+        int flag = rows > 0 ? 1 : 0;
+        deletCache();
+        return flag;
     }
 
     /**
@@ -116,7 +123,9 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
         NursingPlan nursingPlan = new NursingPlan();
         BeanUtils.copyProperties(nursingPlanDto, nursingPlan);
 
-        return updateById(nursingPlan) ? 1 : 0;
+        int flag = updateById(nursingPlan) ? 1 : 0;
+        deletCache();
+        return flag;
     }
 
     /**
@@ -133,7 +142,9 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
         nursingProjectPlanMapper.batchDeleteByPlanIds(Arrays.asList(ids));
 
         // 2.删除护理计划基本信息
-        return nursingPlanMapper.deleteBatchIds(Arrays.asList(ids));
+        int flag = nursingPlanMapper.deleteBatchIds(Arrays.asList(ids));
+        deletCache();
+        return flag;
     }
 
     /**
@@ -145,7 +156,9 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
     @Override
     public int deleteNursingPlanById(Long id)
     {
-        return nursingPlanMapper.deleteById(id);
+        int flag = nursingPlanMapper.deleteById(id);
+        deletCache();
+        return flag;
     }
 
     /**
@@ -155,8 +168,21 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
      */
     @Override
     public List<NursingPlan> getAllNursingPlans() {
+        //从缓存中获取
+        List<NursingPlan> list = redisCache.getCacheObject(CACHE_KEY_PREFIX);
+        //缓存中有数据，直接返回
+        if (list != null && list.size() > 0) {
+            return list;
+        }
         LambdaQueryWrapper<NursingPlan> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(NursingPlan::getStatus, 1);
-        return list(queryWrapper);
+        list = list(queryWrapper);
+        redisCache.setCacheObject(CACHE_KEY_PREFIX, list);
+        return list;
+    }
+
+    private void deletCache()
+    {
+        redisCache.deleteObject(CACHE_KEY_PREFIX);
     }
 }

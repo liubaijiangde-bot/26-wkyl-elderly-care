@@ -96,6 +96,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         delete from nursing_level where id = #{id}
     </delete>
 
+    <select id="listAll" resultMap="NursingLevelResult">
+        <include refid="selectNursingLevelVo"/>
+    </select>
+
     <delete id="deleteNursingLevelByIds" parameterType="String">
         delete from nursing_level where id in 
         <foreach item="id" collection="array" open="(" separator="," close=")">

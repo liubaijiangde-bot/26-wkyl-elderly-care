@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.zzyl.common.core.redis.RedisCache;
 import com.zzyl.common.utils.DateUtils;
 import com.zzyl.nursing.vo.NursingLevelVo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,10 @@ public class NursingLevelServiceImpl extends ServiceImpl<NursingLevelMapper, Nur
 {
     @Autowired
     private NursingLevelMapper nursingLevelMapper;
+
+    @Autowired
+    private RedisCache redisCache;
+    private static final String CACHE_KEY_PREFIX = "nursingLevel:all";
 
     /**
      * 查询护理等级
@@ -58,7 +63,14 @@ public class NursingLevelServiceImpl extends ServiceImpl<NursingLevelMapper, Nur
     @Override
     public int insertNursingLevel(NursingLevel nursingLevel)
     {
-        return nursingLevelMapper.insert(nursingLevel);
+        nursingLevel.setCreateTime(DateUtils.getNowDate());
+        int flag = nursingLevelMapper.insertNursingLevel(nursingLevel);
+        deletCache();
+        return flag;
+    }
+    private void deletCache()
+    {
+        redisCache.deleteObject(CACHE_KEY_PREFIX);
     }
 
     /**
@@ -70,7 +82,10 @@ public class NursingLevelServiceImpl extends ServiceImpl<NursingLevelMapper, Nur
     @Override
     public int updateNursingLevel(NursingLevel nursingLevel)
     {
-        return nursingLevelMapper.updateById(nursingLevel);
+        nursingLevel.setUpdateTime(DateUtils.getNowDate());
+        int flag = nursingLevelMapper.updateNursingLevel(nursingLevel);
+        deletCache();
+        return flag;
     }
 
     /**
@@ -82,7 +97,9 @@ public class NursingLevelServiceImpl extends ServiceImpl<NursingLevelMapper, Nur
     @Override
     public int deleteNursingLevelByIds(Long[] ids)
     {
-        return nursingLevelMapper.deleteBatchIds(Arrays.asList(ids));
+        int flag = nursingLevelMapper.deleteNursingLevelByIds(ids);
+        deletCache();
+        return flag;
     }
 
     /**
@@ -94,7 +111,9 @@ public class NursingLevelServiceImpl extends ServiceImpl<NursingLevelMapper, Nur
     @Override
     public int deleteNursingLevelById(Long id)
     {
-        return nursingLevelMapper.deleteById(id);
+        int flag = nursingLevelMapper.deleteNursingLevelById(id);
+        deletCache();
+        return flag;
     }
 
     /**
@@ -115,9 +134,14 @@ public class NursingLevelServiceImpl extends ServiceImpl<NursingLevelMapper, Nur
      */
     @Override
     public List<NursingLevel> listAll() {
-        LambdaQueryWrapper<NursingLevel> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(NursingLevel::getStatus, 1);
-        List<NursingLevel> list = list(queryWrapper);
+        //从缓存中获取
+        List<NursingLevel> list = redisCache.getCacheObject(CACHE_KEY_PREFIX);
+        //缓存中有数据，直接返回
+        if (list != null && list.size() > 0) {
+            return list;
+        }
+        list = nursingLevelMapper.listAll();
+        redisCache.setCacheObject(CACHE_KEY_PREFIX, list);
         return list;
     }
 

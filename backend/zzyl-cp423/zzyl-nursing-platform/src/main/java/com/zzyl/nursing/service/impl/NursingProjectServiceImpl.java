@@ -2,6 +2,7 @@ package com.zzyl.nursing.service.impl;
 
 import java.util.Arrays;
 import java.util.List;
+import com.zzyl.common.core.redis.RedisCache;
 import com.zzyl.common.utils.DateUtils;
 import com.zzyl.nursing.vo.NursingProjectVo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,10 @@ public class NursingProjectServiceImpl extends ServiceImpl<NursingProjectMapper,
 {
     @Autowired
     private NursingProjectMapper nursingProjectMapper;
+
+    @Autowired
+    private RedisCache redisCache;
+    private static final String CACHE_KEY_PREFIX = "nursingProject:all";
 
     /**
      * 查询护理项目
@@ -56,7 +61,9 @@ public class NursingProjectServiceImpl extends ServiceImpl<NursingProjectMapper,
     @Override
     public int insertNursingProject(NursingProject nursingProject)
     {
-        return nursingProjectMapper.insert(nursingProject);
+        int flag = nursingProjectMapper.insert(nursingProject);
+        deletCache();
+        return flag;
     }
 
     /**
@@ -68,7 +75,9 @@ public class NursingProjectServiceImpl extends ServiceImpl<NursingProjectMapper,
     @Override
     public int updateNursingProject(NursingProject nursingProject)
     {
-        return nursingProjectMapper.updateById(nursingProject);
+        int flag = nursingProjectMapper.updateById(nursingProject);
+        deletCache();
+        return flag;
     }
 
     /**
@@ -80,7 +89,9 @@ public class NursingProjectServiceImpl extends ServiceImpl<NursingProjectMapper,
     @Override
     public int deleteNursingProjectByIds(Long[] ids)
     {
-        return nursingProjectMapper.deleteBatchIds(Arrays.asList(ids));
+        int flag = nursingProjectMapper.deleteBatchIds(Arrays.asList(ids));
+        deletCache();
+        return flag;
     }
 
     /**
@@ -92,7 +103,9 @@ public class NursingProjectServiceImpl extends ServiceImpl<NursingProjectMapper,
     @Override
     public int deleteNursingProjectById(Long id)
     {
-        return nursingProjectMapper.deleteById(id);
+        int flag = nursingProjectMapper.deleteById(id);
+        deletCache();
+        return flag;
     }
 
     /**
@@ -102,6 +115,19 @@ public class NursingProjectServiceImpl extends ServiceImpl<NursingProjectMapper,
      */
     @Override
     public List<NursingProjectVo> getAllProjects() {
-        return nursingProjectMapper.getAllProjects();
+        //从缓存中获取
+        List<NursingProjectVo> list = redisCache.getCacheObject(CACHE_KEY_PREFIX);
+        //缓存中有数据，直接返回
+        if (list != null && list.size() > 0) {
+            return list;
+        }
+        list = nursingProjectMapper.getAllProjects();
+        redisCache.setCacheObject(CACHE_KEY_PREFIX, list);
+        return list;
+    }
+
+    private void deletCache()
+    {
+        redisCache.deleteObject(CACHE_KEY_PREFIX);
     }
 }
