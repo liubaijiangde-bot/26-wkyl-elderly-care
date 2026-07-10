@@ -31,7 +31,7 @@
       <el-table-column label="健康评分" align="center" prop="healthScore" />
       <el-table-column label="建议入住" align="center" prop="suggestionForAdmission">
         <template #default="scope">
-          {{ scope.row.suggestionForAdmission === 0 ? '建议' : '不建议' }}
+          {{ scope.row.suggestionForAdmission === 1 ? '建议' : '不建议' }}
         </template>
       </el-table-column>
       <el-table-column label="推荐护理等级" align="center" prop="nursingLevelName" width="180" />
@@ -68,6 +68,9 @@
           </el-form-item>
           <el-form-item label="体检单位：" prop="physicalExamInstitution">
             <el-input v-model="form.physicalExamInstitution" maxlength="10" show-word-limit placeholder="请输入体检机构" />
+          </el-form-item>
+          <el-form-item label="总检日期：" prop="totalCheckDate">
+            <el-date-picker v-model="form.totalCheckDate" type="date" placeholder="选择总检日期" value-format="YYYY-MM-DD" style="width: 100%" />
           </el-form-item>
           <el-form-item label="体检报告：" prop="physicalReportUrl">
             <el-upload ref="pdfUrl" v-model:file-list="pdfUrlfileList" :action="pdfUrlAction" :headers="headers"
@@ -116,6 +119,23 @@ import { getToken } from '@/utils/auth';
 import { isCardID } from '@/utils/validate';
 const { proxy } = getCurrentInstance();
 const { admission_status } = proxy.useDict('admission_status');
+
+/**
+ * 从18位身份证号提取信息
+ */
+function parseIdCard(idCard) {
+  if (!idCard || idCard.length !== 18) return {};
+  const birthStr = idCard.substring(6, 14); // YYYYMMDD
+  const year = parseInt(birthStr.substring(0, 4), 10);
+  const month = birthStr.substring(4, 6);
+  const day = birthStr.substring(6, 8);
+  const genderDigit = parseInt(idCard.substring(16, 17), 10);
+  return {
+    birthDate: `${year}-${month}-${day}`,
+    age: new Date().getFullYear() - year,
+    gender: genderDigit % 2 === 1 ? 0 : 1, // 0=男, 1=女
+  };
+}
 
 const healthAssessmentList = ref([]);
 const open = ref(false);
@@ -175,6 +195,9 @@ const data = reactive({
     physicalReportUrl: [
       { required: true, message: '请上传体检报告', trigger: 'change' },
     ],
+    totalCheckDate: [
+      { required: true, message: '请选择总检日期', trigger: 'change' },
+    ],
   },
 });
 
@@ -202,7 +225,11 @@ function reset() {
   form.value = {
     elderName: null,
     idCard: null,
+    birthDate: null,
+    age: null,
+    gender: null,
     physicalExamInstitution: null,
+    totalCheckDate: null,
     physicalReportUrl: null,
   };
   pdfUrlfileList.value = [];
@@ -272,6 +299,12 @@ const handleRemove = () => {
 function submitForm() {
   formRef.value.validate(async (valid) => {
     if (!valid) return;
+    // 从身份证号自动提取出生日期、年龄、性别
+    const parsed = parseIdCard(form.value.idCard);
+    // 后端 birthDate 是 LocalDateTime 类型，需要补上时间部分
+    form.value.birthDate = parsed.birthDate ? parsed.birthDate + ' 00:00:00' : null;
+    form.value.age = parsed.age || null;
+    form.value.gender = parsed.gender !== undefined ? parsed.gender : null;
     updateLoading.value = true;
     const res = await addHealthAssessment(form.value);
     if (res.code === 200) {

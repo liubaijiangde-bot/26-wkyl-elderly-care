@@ -9,8 +9,8 @@ import { number } from 'echarts/core';
 
 const props = defineProps({
   systemScore: {
-    type: Array,
-    default: () => { },
+    type: Object,
+    default: () => ({}),
   },
 });
 // 创建一个erchart线图

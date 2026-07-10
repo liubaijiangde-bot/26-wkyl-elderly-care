@@ -57,7 +57,7 @@
           <div class="info-item">
             <h1 class="label-wt">建议入住：</h1>
             <span>{{
-              baseData.suggestionForAdmission === 0 ? '建议' : '不建议'
+              baseData.suggestionForAdmission === 1 ? '建议' : '不建议'
             }}</span>
           </div>
           <div class="info-item">
@@ -154,9 +154,12 @@ onMounted(() => {
 const getDetailsData = (id) => {
   getHealthAssessment(id).then((res) => {
     baseData.value = res.data;
-    abnormalAnalysis.value = JSON.parse(baseData.value.abnormalAnalysis);
-    diseaseRisk.value = JSON.parse(baseData.value.diseaseRisk);
-    systemScore.value = JSON.parse(baseData.value.systemScore);
+    abnormalAnalysis.value = baseData.value.abnormalAnalysis
+      ? JSON.parse(baseData.value.abnormalAnalysis) : [];
+    diseaseRisk.value = baseData.value.diseaseRisk
+      ? JSON.parse(baseData.value.diseaseRisk) : {};
+    systemScore.value = baseData.value.systemScore
+      ? JSON.parse(baseData.value.systemScore) : {};
   });
 };
 const getDataBeforeSpecialChar = (str, specialChar) => {
