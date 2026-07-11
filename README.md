@@ -45,8 +45,8 @@ master/
 
 - **JDK** 17+
 - **Node.js** 18+
-- **MySQL** 8.0（远程服务器 ***REMOVED***）
-- **Redis**（远程服务器 ***REMOVED***）
+- **MySQL** 8.0
+- **Redis**
 - **Maven** 3.9+（可通过 IDEA 内置 Maven 使用）
 
 ## 快速开始
