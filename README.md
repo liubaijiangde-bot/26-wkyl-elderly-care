@@ -80,6 +80,18 @@ npm run dev
 ### 3. 访问
 
 浏览器打开 `http://localhost`，默认账号 `admin/admin123`
+### 4. 微信小程序
+
+```bash
+1.修改配置backend/zzyl-cp423/zzyl-admin/src/main/resources/application.yml
+152# 微信小程序配置
+wechat:
+  appId: 修改成自己的
+  appSecret: 修改成自己的
+
+2.修改mp-weixin/project.config.json
+ "appid": "修改成自己的"
+```
 
 ## 代码生成器改造
 
