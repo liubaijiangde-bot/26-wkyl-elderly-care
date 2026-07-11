@@ -53,6 +53,7 @@ spring:
     basename: i18n/messages
   profiles:
     active: druid
+
   # 文件上传
   servlet:
     multipart:
@@ -147,6 +148,11 @@ aliyun:
 
 dept:
   nursingId: 201
+
+# 微信小程序配置
+wechat:
+  appId: wx73846546a822c0a6
+  appSecret: ***REMOVED***
 
 # DeepSeek 大模型配置
 deepseek:

@@ -25,7 +25,30 @@
 
         <dependency>
             <groupId>com.zzyl</groupId>
+            <artifactId>zzyl-framework</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.zzyl</groupId>
             <artifactId>zzyl-oss</artifactId>
+        </dependency>
+<!--        zzyl-framework-->
+        <dependency>
+            <groupId>com.zzyl</groupId>
+            <artifactId>zzyl-framework</artifactId>
+        </dependency>
+        <!-- 测试依赖 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 用于 mock static 方法（如 Hutool HttpUtil） -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-inline</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

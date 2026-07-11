@@ -13,6 +13,7 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import com.zzyl.common.config.RuoYiConfig;
 import com.zzyl.common.constant.Constants;
+import com.zzyl.framework.interceptor.MemberInterceptor;
 import com.zzyl.framework.interceptor.RepeatSubmitInterceptor;
 
 /**
@@ -25,6 +26,14 @@ public class ResourcesConfig implements WebMvcConfigurer
 {
     @Autowired
     private RepeatSubmitInterceptor repeatSubmitInterceptor;
+
+    @Autowired
+    private MemberInterceptor membersInterceptor;
+
+    private static final String[] EXCLUDE_PATH_PATTERNS = new String[] {
+            "/member/user/login",
+            "/member/roomTypes"
+    };
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry)
@@ -46,6 +55,7 @@ public class ResourcesConfig implements WebMvcConfigurer
     public void addInterceptors(InterceptorRegistry registry)
     {
         registry.addInterceptor(repeatSubmitInterceptor).addPathPatterns("/**");
+        registry.addInterceptor(membersInterceptor).excludePathPatterns(EXCLUDE_PATH_PATTERNS).addPathPatterns("/member/**");
     }
 
     /**
