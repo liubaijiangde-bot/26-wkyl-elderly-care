@@ -17,27 +17,40 @@ const getTate = (val, time) => {
   }
   return m;
 };
+
 const getNow = (val) => {
-  if (val) {
-    // 从完整时间字符串中提取日期部分
-    // 支持格式: "2026-07-12 11:00:00" 和 "2026-07-12T11:00:00"
-    let datePart = val.split(" ")[0] || val.split("T")[0] || val;
-    // 从日期部分解析年月日 yyyy-MM-dd 或 yyyy.MM.dd
-    let parts = datePart.split("-");
-    if (parts.length !== 3) parts = datePart.split(".");
-    if (parts.length === 3) {
-      return addZero(parts[0]) + "." + addZero(parts[1]) + "." + addZero(parts[2]);
+    console.log('=== getNow 接收 ===');
+    console.log('值：', val);
+    console.log('类型：', typeof val);
+    
+    if (val) {
+      // 非字符串类型统一用 Date 处理
+      if (typeof val !== 'string') {
+        let date = new Date(val);
+        if (!isNaN(date.getTime())) {
+          return addZero(date.getFullYear()) + "." + addZero(date.getMonth() + 1) + "." + addZero(date.getDate());
+        }
+        return "";
+      }
+      
+      // 下面是原有的字符串处理逻辑（不变）
+      let datePart = val.split(" ")[0] || val.split("T")[0] || val;
+      let parts = datePart.split("-");
+      if (parts.length !== 3) parts = datePart.split(".");
+      if (parts.length === 3) {
+        return addZero(parts[0]) + "." + addZero(parts[1]) + "." + addZero(parts[2]);
+      }
     }
-  }
-  // 兜底：对 null/undefined/Date 对象使用 Date 构造函数
-  if (val != null) {
-    let date = new Date(val);
-    if (!isNaN(date.getTime())) {
-      return addZero(date.getFullYear()) + "." + addZero(date.getMonth() + 1) + "." + addZero(date.getDate());
+    
+    // 兜底
+    if (val != null) {
+      let date = new Date(val);
+      if (!isNaN(date.getTime())) {
+        return addZero(date.getFullYear()) + "." + addZero(date.getMonth() + 1) + "." + addZero(date.getDate());
+      }
     }
-  }
-  return "";
-};
+    return "";
+  };
 const getNowMonth = (val) => {
   return val.replace("-", ".");
 };

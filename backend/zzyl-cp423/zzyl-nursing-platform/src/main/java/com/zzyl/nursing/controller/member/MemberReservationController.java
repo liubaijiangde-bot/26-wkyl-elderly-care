@@ -69,11 +69,14 @@ public class MemberReservationController extends BaseController {
     @ApiOperation("新增预约")
     @PostMapping
     public R<Void> add(@ApiParam("预约信息") @RequestBody Reservation reservation) {
-        // 默认状态为待确认
         if (reservation.getStatus() == null) {
             reservation.setStatus(0);
         }
-        reservationService.insertReservation(reservation);
+        try {
+            reservationService.insertReservation(reservation);
+        } catch (org.springframework.dao.DuplicateKeyException e) {
+            return R.fail("您在该时间段已预约，请勿重复提交");
+        }
         return R.ok();
     }
 
