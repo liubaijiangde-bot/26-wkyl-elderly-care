@@ -1,6 +1,7 @@
 package com.zzyl.nursing.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zzyl.common.utils.SecurityUtils;
 import com.zzyl.common.utils.UserThreadLocal;
@@ -107,6 +108,23 @@ public class ReservationServiceImpl extends ServiceImpl<ReservationMapper, Reser
         LocalDateTime endTime = startTime.plusDays(1);
 
         return reservationMapper.countByTime(startTime, endTime);
+    }
+/**
+ * 更新预约状态过期
+ */
+    @Override
+    public void updateReservationStatus() {
+        // 1. 查询状态为待确认(0) 且 预约时间 <= 当前时间的预约
+        List<Reservation> list = list(Wrappers.<Reservation>lambdaQuery()
+                .eq(Reservation::getStatus, 0)
+                .le(Reservation::getTime, LocalDateTime.now()));
+
+        // 2. 修改为已过期(3)
+        list.forEach(item -> item.setStatus(3));
+
+        // 3. 批量更新
+        updateBatchById(list);
+
     }
 
 }

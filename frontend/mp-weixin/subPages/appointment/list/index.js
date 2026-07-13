@@ -60,6 +60,7 @@ const _sfc_main = {
           params.pageNum == 1 ? itemData.value = void 0 : null;
           itemData.value = itemData.value ? [...itemData.value, ...items] : items;
           let totalPages = Math.ceil(data.total / params.pageSize);
+          pages.value = totalPages;   // ← 新增这一行，让翻页判断能正确拿到总页数
           if (totalPages === pageNum.value) {
             isSendRequest.value = true;
             moreStatus.value = "noMore";
