@@ -62,4 +62,9 @@ public interface IReservationService extends IService<Reservation> {
      */
     List<ReservationCountVo> countByTime(LocalDateTime date);
 
+    /**
+     * 更新过期的预约状态（待确认且预约时间已过 -> 已过期）
+     */
+    void updateReservationStatus();
+
 }

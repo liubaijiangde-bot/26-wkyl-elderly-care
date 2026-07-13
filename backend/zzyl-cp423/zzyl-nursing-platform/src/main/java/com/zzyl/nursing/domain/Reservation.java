@@ -52,7 +52,7 @@ public class Reservation extends BaseEntity {
     private String visitor;
 
     /** 状态（0：待确认，1：已完成，2：已取消） */
-    @ApiModelProperty("状态（0：待确认，1：已完成，2：已取消）")
+    @ApiModelProperty("状态（0：待确认，1：已完成，2：已取消，3：已过期）")
     private Integer status;
 
 }

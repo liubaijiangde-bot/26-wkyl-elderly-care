@@ -9,6 +9,8 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.ibatis.reflection.MetaObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.Date;
@@ -21,9 +23,15 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
 
     @SneakyThrows
     public boolean isExclude() {
+        // ① 新增：先判断是否在 Web 请求上下文中
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes == null) {
+            return false;   // ② 脱离请求（如定时任务）时，直接返回 false，不再访问 request
+        }
         String requestURI = request.getRequestURI();
         return requestURI.startsWith("/member");
     }
+
 
     // 插入数据时自动填充
     @Override
