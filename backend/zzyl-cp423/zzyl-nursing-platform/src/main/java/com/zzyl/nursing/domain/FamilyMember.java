@@ -37,6 +37,10 @@ public class FamilyMember {
     @ApiModelProperty("名称")
     private String name;
 
+    /** 身份证号 */
+    @ApiModelProperty("身份证号")
+    private String idCard;
+
     /** 头像 */
     @ApiModelProperty("头像")
     private String avatar;
