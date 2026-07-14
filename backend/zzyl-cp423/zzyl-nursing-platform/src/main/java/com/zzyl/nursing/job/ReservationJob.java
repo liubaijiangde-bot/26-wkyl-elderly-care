@@ -15,7 +15,6 @@ public class ReservationJob {
 
     @Autowired
     private IReservationService reservationService;
-
     public void updateReservationStatusJob() {
         reservationService.updateReservationStatus();
         log.info("定时更新预约过期状态成功！");

@@ -4,6 +4,11 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 import com.zzyl.nursing.domain.NursingTask;
+import com.zzyl.common.core.domain.entity.SysUser;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
 
 /**
  * 护理任务Mapper接口
@@ -61,4 +66,16 @@ public interface NursingTaskMapper extends BaseMapper<NursingTask>
      * @return 结果
      */
     public int deleteNursingTaskByIds(Long[] ids);
+
+    /**
+     * 根据护理员用户id集合查询对应的昵称
+     *
+     * @param ids 护理员用户id列表（对应 nursing_task.nursing_id 拆分后的多个值）
+     * @return 含 userId、nickName 的 SysUser 列表
+     */
+    @Select("<script>select user_id as userId, nick_name as nickName from sys_user " +
+            "where user_id in " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach> " +
+            "and del_flag = '0'</script>")
+    List<SysUser> selectNursingUsers(@Param("ids") List<Long> ids);
 }

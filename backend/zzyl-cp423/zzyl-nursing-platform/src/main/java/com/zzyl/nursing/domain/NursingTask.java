@@ -1,6 +1,8 @@
 package com.zzyl.nursing.domain;
 
 import java.time.LocalDateTime;
+
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import io.swagger.annotations.ApiModel;
@@ -92,5 +94,16 @@ public class NursingTask extends BaseEntity
     @Excel(name = "执行图片")
     @ApiModelProperty(value = "执行图片")
     private String taskImage;
+
+    /** 任务类型 1护理计划外 2护理计划内 */
+    @ApiModelProperty(value = "任务类型 1护理计划外 2护理计划内")
+    @TableField("task_type")
+    private Integer taskType;
+
+
+    // 护理员姓名（多个逗号拼接，取自 sys_user.nick_name）
+    @Excel(name = "护理员姓名")
+    @ApiModelProperty(value = "护理员姓名")
+    private String nursingName;
 
 }

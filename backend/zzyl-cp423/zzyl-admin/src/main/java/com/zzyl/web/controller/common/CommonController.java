@@ -83,7 +83,7 @@ public class CommonController
         try
         {
             // 上传文件路径
-            String filePath = RuoYiConfig.getUploadPath();
+//            String filePath = RuoYiConfig.getUploadPath();
             // 上传并返回新文件名称
 //            String fileName = FileUploadUtils.upload(filePath, file);
             String url = aliyunOSSOperator.upload(file.getBytes(), file.getOriginalFilename());

@@ -1,6 +1,8 @@
 package com.zzyl.nursing.service;
 
 import java.util.List;
+
+import com.zzyl.nursing.domain.Elder;
 import com.zzyl.nursing.domain.NursingTask;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -59,4 +61,10 @@ public interface INursingTaskService extends IService<NursingTask>
      * @return 结果
      */
     public int deleteNursingTaskById(Long id);
+
+    /**
+     * 为指定老人生成当月护理任务
+     * @param elder 老人
+     */
+    void createMonthTask(Elder elder);
 }
