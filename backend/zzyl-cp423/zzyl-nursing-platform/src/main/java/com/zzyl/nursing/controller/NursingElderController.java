@@ -11,6 +11,7 @@ import com.zzyl.nursing.dto.NursingElderDto;
 import com.zzyl.nursing.service.INursingElderService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -34,7 +35,7 @@ public class NursingElderController extends BaseController
 
     @PostMapping("/setNursing")
     @ApiOperation("设置护理员")
-    public AjaxResult setNursingElder(@RequestBody List<NursingElderDto> nursingElderDtos)
+    public AjaxResult setNursingElder(@ApiParam("护理员老人关联列表") @RequestBody List<NursingElderDto> nursingElderDtos)
     {
        return AjaxResult.success(nursingElderService.setNursingElder(nursingElderDtos));
     }
@@ -45,7 +46,7 @@ public class NursingElderController extends BaseController
     @PreAuthorize("@ss.hasPermi('elder:elder:list')")
     @GetMapping("/list")
     @ApiOperation("查询护理员老人关联列表")
-    public TableDataInfo list(NursingElder nursingElder)
+    public TableDataInfo list(@ApiParam("护理员老人关联查询条件") NursingElder nursingElder)
     {
         startPage();
         List<NursingElder> list = nursingElderService.selectNursingElderList(nursingElder);
@@ -58,7 +59,7 @@ public class NursingElderController extends BaseController
     @PreAuthorize("@ss.hasPermi('elder:elder:export')")
     @Log(title = "护理员老人关联", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, NursingElder nursingElder)
+    public void export(HttpServletResponse response, @ApiParam("护理员老人关联查询条件") NursingElder nursingElder)
     {
         List<NursingElder> list = nursingElderService.selectNursingElderList(nursingElder);
         ExcelUtil<NursingElder> util = new ExcelUtil<NursingElder>(NursingElder.class);
@@ -71,7 +72,7 @@ public class NursingElderController extends BaseController
     @PreAuthorize("@ss.hasPermi('elder:elder:query')")
     @GetMapping(value = "/{id}")
     @ApiOperation("获取护理员老人关联详细信息")
-    public AjaxResult getInfo(@PathVariable("id") Long id)
+    public AjaxResult getInfo(@ApiParam("护理员老人关联ID") @PathVariable("id") Long id)
     {
         return success(nursingElderService.selectNursingElderById(id));
     }
@@ -83,7 +84,7 @@ public class NursingElderController extends BaseController
     @Log(title = "护理员老人关联", businessType = BusinessType.INSERT)
     @PostMapping
     @ApiOperation("新增护理员老人关联")
-    public AjaxResult add(@RequestBody NursingElder nursingElder)
+    public AjaxResult add(@ApiParam("护理员老人关联信息") @RequestBody NursingElder nursingElder)
     {
         return toAjax(nursingElderService.insertNursingElder(nursingElder));
     }
@@ -95,7 +96,7 @@ public class NursingElderController extends BaseController
     @PreAuthorize("@ss.hasPermi('elder:elder:edit')")
     @Log(title = "护理员老人关联", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody NursingElder nursingElder)
+    public AjaxResult edit(@ApiParam("护理员老人关联信息") @RequestBody NursingElder nursingElder)
     {
         return toAjax(nursingElderService.updateNursingElder(nursingElder));
     }
@@ -107,7 +108,7 @@ public class NursingElderController extends BaseController
     @PreAuthorize("@ss.hasPermi('elder:elder:remove')")
     @Log(title = "护理员老人关联", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids)
+    public AjaxResult remove(@ApiParam("护理员老人关联ID数组") @PathVariable Long[] ids)
     {
         return toAjax(nursingElderService.deleteNursingElderByIds(ids));
     }

@@ -100,4 +100,12 @@ public class FloorServiceImpl extends ServiceImpl<FloorMapper, Floor> implements
     public List<TreeVo> getRoomAndBedByBedStatus(Integer status) {
         return floorMapper.getRoomAndBedByBedStatus(status);
     }
+
+    /**
+     * 查询所有有设备的楼层
+     */
+    @Override
+    public List<Floor> selectAllFloorsWithDevice() {
+        return floorMapper.selectAllFloorsWithDevice();
+    }
 }

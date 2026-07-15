@@ -31,4 +31,7 @@ public class RoomVo {
     @ApiModelProperty(value = "床位列表", required = true)
     private List<BedVo> bedVoList;
 
+    @ApiModelProperty(value = "房间绑定的设备列表")
+    private List<SmartDeviceVo> deviceVos;
+
 }

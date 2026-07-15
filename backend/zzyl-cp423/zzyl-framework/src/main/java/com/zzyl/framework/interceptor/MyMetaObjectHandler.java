@@ -2,7 +2,6 @@ package com.zzyl.framework.interceptor;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.zzyl.common.core.domain.model.LoginUser;
-import com.zzyl.common.utils.DateUtils;
 import com.zzyl.common.utils.SecurityUtils;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.ObjectUtils;
@@ -13,7 +12,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.Date;
+import java.time.LocalDateTime;
 
 @Component
 public class MyMetaObjectHandler implements MetaObjectHandler {
@@ -23,20 +22,22 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
 
     @SneakyThrows
     public boolean isExclude() {
-        // ① 新增：先判断是否在 Web 请求上下文中
-        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        if (attributes == null) {
-            return false;   // ② 脱离请求（如定时任务）时，直接返回 false，不再访问 request
+        try {
+            String requestURI = request.getRequestURI();
+            if(requestURI.startsWith("/member")){
+                return false;
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
         }
-        String requestURI = request.getRequestURI();
-        return requestURI.startsWith("/member");
     }
 
 
     // 插入数据时自动填充
     @Override
     public void insertFill(MetaObject metaObject) {
-        this.strictInsertFill(metaObject, "createTime", Date.class, DateUtils.getNowDate());
+        this.strictInsertFill(metaObject, "createTime", LocalDateTime.class, LocalDateTime.now());
         if (!isExclude()) {
             this.strictInsertFill(metaObject, "createBy", String.class, loadUserId() + "");
         }
@@ -45,7 +46,7 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
     // 修改数据时自动填充
     @Override
     public void updateFill(MetaObject metaObject) {
-        this.setFieldValByName("updateTime", DateUtils.getNowDate(), metaObject);
+        this.setFieldValByName("updateTime", LocalDateTime.now(), metaObject);
         if (!isExclude()) {
             this.setFieldValByName("updateBy", loadUserId() + "", metaObject);
         }

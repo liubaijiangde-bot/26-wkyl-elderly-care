@@ -13,8 +13,8 @@
             <span>{{ baseData.productName }} </span>
           </div>
           <div class="info-item">
-            <h1 class="label-wt">DeviceSecret：</h1>
-            <span>{{ baseData.deviceSecret }} </span>
+            <h1 class="label-wt">密钥：</h1>
+            <span>{{ baseData.secret }} </span>
           </div>
           <div class="info-item">
             <h1 class="label-wt">ProductKey：</h1>
@@ -22,9 +22,9 @@
           </div>
           <div class="info-item">
             <h1 class="label-wt">设备状态：</h1>
-            <span><span v-if="baseData.status === 'ONLINE'" class="bt-small">在线</span>
-              <span v-else-if="baseData.status === 'OFFLINE'" class="undefinedBtn">离线</span>
-              <span v-else-if="baseData.status === 'UNACTIVE'" class="undefinedBtn">未激活</span>
+            <span><span v-if="baseData.deviceStatus === 'ONLINE'" class="bt-small">在线</span>
+              <span v-else-if="baseData.deviceStatus === 'OFFLINE'" class="undefinedBtn">离线</span>
+              <span v-else-if="baseData.deviceStatus === 'INACTIVE'" class="undefinedBtn">未激活</span>
               <span v-else class="forbidBtn">已禁用</span></span>
           </div>
           <div class="info-item">
@@ -54,8 +54,16 @@
               <span>{{ baseData.deviceName }}</span>
             </div>
             <div class="info-item">
+              <h1>设备ID：</h1>
+              <span>{{ baseData.iotId }}</span>
+            </div>
+            <div class="info-item">
               <h1>备注名称：</h1>
-              <span>{{ baseData.nickname }}</span>
+              <span>{{ baseData.nickname ? baseData.nickname : '--' }}</span>
+            </div>
+            <div class="info-item">
+              <h1>设备标识码：</h1>
+              <span>{{ baseData.nodeId }}</span>
             </div>
             <div class="info-item">
               <h1>设备类型：</h1>
@@ -91,11 +99,11 @@
             </div>
             <div class="info-item">
               <h1>创建时间：</h1>
-              <span>{{ baseData.gmtCreate }}</span>
+              <span>{{ baseData.createTime }}</span>
             </div>
             <div class="info-item">
               <h1>激活时间：</h1>
-              <span>{{ baseData.gmtActive ? baseData.gmtActive : '--' }}</span>
+              <span>{{ baseData.activeTime ? baseData.activeTime : '--' }}</span>
             </div>
           </div>
         </el-card>
@@ -239,7 +247,7 @@ const getDetails = async () => {
   const res = await getDevice(params); // 获取列表数据
   if (res.code === 200) {
     baseData.value = res.data;
-    paginationLook.value.deviceId = baseData.value.iotId;
+    paginationLook.value.iotId = baseData.value.iotId;
     paginationLook.value.deviceName = baseData.value.deviceName;
     if (baseData.value.remark) {
       locationData.value = baseData.value.remark.split(',');
@@ -247,6 +255,9 @@ const getDetails = async () => {
     getPublished(baseData.value); // 获取详情的同时获取运行状态，需要把详情数据传给运行状态
   }
 };
+// 物模型属性标识符→中文名称映射
+const propertyNameMap = ref({});
+
 // 获取运行状态
 const getPublished = async (val) => {
   const params = {
@@ -256,6 +267,10 @@ const getPublished = async (val) => {
   if (res.code === 200) {
     const data = JSON.parse(res.data.thingModelJson);
     itemData.value = data.functionBlocks;
+    // 缓存属性标识符→中文名称映射
+    if (data.propertyNameMap) {
+      propertyNameMap.value = data.propertyNameMap;
+    }
     // 获取运行状态的接口
     getPropertyStatus(val);
   }
@@ -264,13 +279,20 @@ const getPublished = async (val) => {
 const getPropertyStatus = async (basedata) => {
   statusObj.value = {
     ...statusObj.value,
-    deviceName: basedata.deviceName,
-    productKey: productKey.value,
+    iotId: iotId.value,
   };
   const res = await getPropertyStatusList(statusObj.value); // 获取列表数据
   if (res.code === 200) {
-    const data = res.data.list.propertyStatusInfo;
-    publishedData.value = data;
+    // res.data 是后端返回的 List<{functionId, value, eventTime}>
+    publishedData.value = (res.data || []).map(item => {
+      const v = Number(item.value);
+      return {
+        identifier: item.functionId,
+        name: propertyNameMap.value[item.functionId] || item.functionId,
+        time: item.eventTime,
+        value: isNaN(v) ? item.value : Number(v.toFixed(1))
+      };
+    });
   }
 };
 // 获取运行状态列表的查看数据

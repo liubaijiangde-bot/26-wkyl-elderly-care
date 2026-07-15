@@ -73,4 +73,11 @@ public interface IRoomService extends IService<Room>
      * @return
      */
     RoomVo getRoomById(Long id);
+
+    /**
+     * 获取房间中的智能设备及数据（智能床位）
+     * @param floorId 楼层ID
+     * @return 房间列表（含设备和设备数据）
+     */
+    List<RoomVo> getRoomsWithDeviceByFloorId(Long floorId);
 }

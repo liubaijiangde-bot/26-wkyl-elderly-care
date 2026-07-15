@@ -41,4 +41,24 @@ public class CacheConstants
      * 登录账户密码错误次数 redis key
      */
     public static final String PWD_ERR_CNT_KEY = "pwd_err_cnt:";
+
+    /**
+     * IoT平台所有产品列表 redis key
+     */
+    public static final String IOT_ALL_PRODUCT_LIST = "iot:all_product";
+
+    /**
+     * 设备最后一次上报数据 redis key (Hash)
+     */
+    public static final String IOT_DEVICE_LAST_DATA = "iot:device_last_data";
+
+    /**
+     * 报警规则触发累计计数 前缀
+     */
+    public static final String ALERT_TRIGGER_COUNT_PREFIX = "iot:alert_trigger_count:";
+
+    /**
+     * 报警规则沉默期 前缀
+     */
+    public static final String ALERT_SILENT_PREFIX = "iot:alert_silent:";
 }

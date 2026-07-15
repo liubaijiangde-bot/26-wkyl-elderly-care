@@ -4,6 +4,7 @@ import com.zzyl.common.core.controller.BaseController;
 import com.zzyl.common.core.domain.AjaxResult;
 import com.zzyl.nursing.dto.BindElderRequest;
 import com.zzyl.nursing.dto.UserLoginRequestDto;
+import com.zzyl.nursing.service.IDeviceService;
 import com.zzyl.nursing.service.IFamilyMemberService;
 import com.zzyl.nursing.vo.FamilyElderVo;
 import com.zzyl.nursing.vo.LoginVo;
@@ -11,6 +12,7 @@ import com.zzyl.framework.web.service.TokenService;
 import io.jsonwebtoken.Claims;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,6 +37,9 @@ public class FamilyMemberController extends BaseController {
 
     @Autowired
     private TokenService tokenService;
+
+    @Autowired
+    private IDeviceService deviceService;
 
     /**
      * 从请求token中解析当前家属用户ID
@@ -139,5 +144,11 @@ public class FamilyMemberController extends BaseController {
         } catch (RuntimeException e) {
             return error(e.getMessage());
         }
+    }
+
+    @GetMapping("/queryServiceProperties/{iotId}")
+    @ApiOperation("查询健康数据（小程序端）")
+    public AjaxResult queryServiceProperties(@ApiParam(value = "物联网设备ID", required = true) @PathVariable("iotId") String iotId) {
+        return deviceService.queryServiceProperties(iotId);
     }
 }

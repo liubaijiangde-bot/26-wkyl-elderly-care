@@ -102,4 +102,11 @@ public class FloorController extends BaseController
         List<TreeVo> list = floorService.getRoomAndBedByBedStatus(status);
         return R.ok(list);
     }
+
+    @GetMapping("/getAllFloorsWithDevice")
+    @ApiOperation(value = "获取所有楼层 (智能床位)", notes = "获取所有绑定了智能设备的楼层列表")
+    public R<List<Floor>> getAllFloorsWithDevice() {
+        List<Floor> list = floorService.selectAllFloorsWithDevice();
+        return R.ok(list);
+    }
 }

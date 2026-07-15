@@ -37,7 +37,7 @@ public class BedController extends BaseController
     @PreAuthorize("@ss.hasPermi('elder:bed:list')")
     @GetMapping("/list")
     @ApiOperation("查询床位列表")
-    public TableDataInfo list(Bed bed)
+    public TableDataInfo list(@ApiParam("床位查询条件") Bed bed)
     {
         startPage();
         List<Bed> list = bedService.selectBedList(bed);
@@ -62,7 +62,7 @@ public class BedController extends BaseController
     @Log(title = "床位", businessType = BusinessType.INSERT)
     @PostMapping
     @ApiOperation("新增床位")
-    public AjaxResult add(@RequestBody Bed bed)
+    public AjaxResult add(@ApiParam("床位信息") @RequestBody Bed bed)
     {
         return toAjax(bedService.insertBed(bed));
     }
@@ -74,7 +74,7 @@ public class BedController extends BaseController
     @PreAuthorize("@ss.hasPermi('elder:bed:edit')")
     @Log(title = "床位", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody Bed bed)
+    public AjaxResult edit(@ApiParam("床位信息") @RequestBody Bed bed)
     {
         return toAjax(bedService.updateBed(bed));
     }

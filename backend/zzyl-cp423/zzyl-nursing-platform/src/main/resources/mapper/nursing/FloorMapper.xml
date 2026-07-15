@@ -102,6 +102,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </collection>
     </resultMap>
 
+    <select id="selectAllFloorsWithDevice" resultType="com.zzyl.nursing.domain.Floor">
+        SELECT DISTINCT f.*
+        FROM floor f
+        INNER JOIN room r ON r.floor_id = f.id
+        INNER JOIN device d ON (
+            (d.physical_location_type = 1 AND d.binding_location = r.id)
+            OR (d.physical_location_type = 2 AND d.binding_location IN (
+                SELECT b.id FROM bed b WHERE b.room_id = r.id
+            ))
+            OR (d.physical_location_type = 0 AND d.binding_location = f.id)
+        )
+        ORDER BY f.code, f.create_time DESC
+    </select>
+
     <select id="getRoomAndBedByBedStatus" resultMap="TreeVoResultMap">
         select f.id fid, f.name, r.id rid, r.code, b.id bid, b.bed_number
         from floor f

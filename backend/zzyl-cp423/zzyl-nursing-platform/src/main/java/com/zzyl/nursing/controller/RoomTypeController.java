@@ -10,6 +10,7 @@ import com.zzyl.nursing.domain.RoomType;
 import com.zzyl.nursing.service.IRoomTypeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.ApiParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,7 +36,7 @@ public class RoomTypeController extends BaseController
      */
     @GetMapping("/list")
     @ApiOperation("查询房型列表")
-    public TableDataInfo list(RoomType roomType)
+    public TableDataInfo list(@ApiParam("房型查询条件") RoomType roomType)
     {
         startPage();
         List<RoomType> list = roomTypeService.selectRoomTypeList(roomType);
@@ -58,7 +59,7 @@ public class RoomTypeController extends BaseController
      */
     @Log(title = "房型", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, RoomType roomType)
+    public void export(HttpServletResponse response, @ApiParam("房型查询条件") RoomType roomType)
     {
         List<RoomType> list = roomTypeService.selectRoomTypeList(roomType);
         ExcelUtil<RoomType> util = new ExcelUtil<RoomType>(RoomType.class);
@@ -70,7 +71,7 @@ public class RoomTypeController extends BaseController
      */
     @GetMapping(value = "/{id}")
     @ApiOperation("获取房型详细信息")
-    public AjaxResult getInfo(@PathVariable("id") Long id)
+    public AjaxResult getInfo(@ApiParam("房型ID") @PathVariable("id") Long id)
     {
         return success(roomTypeService.selectRoomTypeById(id));
     }
@@ -81,7 +82,7 @@ public class RoomTypeController extends BaseController
     @Log(title = "房型", businessType = BusinessType.INSERT)
     @PostMapping
     @ApiOperation("新增房型")
-    public AjaxResult add(@RequestBody RoomType roomType)
+    public AjaxResult add(@ApiParam("房型信息") @RequestBody RoomType roomType)
     {
         return toAjax(roomTypeService.insertRoomType(roomType));
     }
@@ -92,7 +93,7 @@ public class RoomTypeController extends BaseController
     @ApiOperation("修改房型")
     @Log(title = "房型", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody RoomType roomType)
+    public AjaxResult edit(@ApiParam("房型信息") @RequestBody RoomType roomType)
     {
         return toAjax(roomTypeService.updateRoomType(roomType));
     }
@@ -103,7 +104,7 @@ public class RoomTypeController extends BaseController
     @ApiOperation("删除房型")
     @Log(title = "房型", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids)
+    public AjaxResult remove(@ApiParam("房型ID数组") @PathVariable Long[] ids)
     {
         return toAjax(roomTypeService.deleteRoomTypeByIds(ids));
     }

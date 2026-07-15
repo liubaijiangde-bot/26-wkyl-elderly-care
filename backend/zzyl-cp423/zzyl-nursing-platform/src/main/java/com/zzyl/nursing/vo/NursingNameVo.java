@@ -1,17 +1,16 @@
 package com.zzyl.nursing.vo;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
+@ApiModel("护理员姓名VO")
 public class NursingNameVo {
 
-    /**
-     * 老人id
-     */
+    @ApiModelProperty("老人ID")
     private Long elderId;
 
-    /**
-     * 护理员姓名
-     */
+    @ApiModelProperty("护理员姓名")
     private String nursingName;
 }

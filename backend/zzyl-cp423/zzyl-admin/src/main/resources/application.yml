@@ -133,6 +133,20 @@ xss:
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
 
+# 华为云IOT相关配置
+huaweicloud:
+  ak: ***REMOVED***
+  sk: ***REMOVED***
+  #如果是上海一，请填写"cn-east-3"；如果是北京四，请填写"cn-north-4";
+  regionId: cn-east-3
+  endpoint: ***REMOVED***
+  projectId: ***REMOVED***
+  #amqp相关配置 第二天课程接收设备数据使用
+  host: ***REMOVED***
+  accessKey: ***REMOVED***
+  accessCode: ***REMOVED***
+  queueName: DefaultQueue   #默认无需改动
+
 # 阿里云OSS相关配置
 aliyun:
   oss:
@@ -168,3 +182,8 @@ deepseek:
   max-tokens: 4096
   # 请求超时（毫秒）
   timeout: 60000
+
+# 报警规则相关配置
+alert:
+  deviceMaintainerRole: 维修工
+  managerRole: 管理人员

@@ -47,4 +47,7 @@ public class BedVo {
     @ApiModelProperty(value = "护理员")
     private List<SysUser> userVos;
 
+    @ApiModelProperty(value = "绑定的设备列表")
+    private List<SmartDeviceVo> deviceVos;
+
 }
