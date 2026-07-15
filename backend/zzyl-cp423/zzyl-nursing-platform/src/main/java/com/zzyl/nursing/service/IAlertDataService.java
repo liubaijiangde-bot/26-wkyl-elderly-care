@@ -32,9 +32,10 @@ public interface IAlertDataService extends IService<AlertData>
      *
      * @param id               报警数据ID
      * @param processingResult 处理结果
+     * @param processingTime   处理时间
      * @param processorId      处理人ID
      * @param processorName    处理人名称
      * @return 结果
      */
-    int handleAlertData(Long id, String processingResult, Long processorId, String processorName);
+    int handleAlertData(Long id, String processingResult, LocalDateTime processingTime, Long processorId, String processorName);
 }

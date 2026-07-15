@@ -79,20 +79,20 @@ public class AlertData extends BaseEntity
     @ApiModelProperty("报警原因")
     private String alertReason;
 
-    // 报警类型 0:设备报警 1:老人报警
+    // 报警类型 0:老人异常数据 1:设备异常数据
     @Excel(name = "报警类型")
-    @ApiModelProperty("报警类型 0:设备报警 1:老人报警")
-    private String type;
+    @ApiModelProperty("报警类型 0:老人异常数据 1:设备异常数据")
+    private Integer type;
 
     // 状态 0:待处理 1:已处理
     @Excel(name = "状态")
     @ApiModelProperty("状态 0:待处理 1:已处理")
-    private String status;
+    private Integer status;
 
     // 关联用户ID
     @Excel(name = "关联用户ID")
     @ApiModelProperty("关联用户ID")
-    private String userId;
+    private Integer userId;
 
     // 处理结果
     @Excel(name = "处理结果")

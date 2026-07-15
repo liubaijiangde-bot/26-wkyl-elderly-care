@@ -374,19 +374,19 @@ public class AlertRuleServiceImpl extends ServiceImpl<AlertRuleMapper, AlertRule
         String alertReason = CharSequenceUtil.format("{}{}{},持续{}个周期就报警",
                 rule.getFunctionName(), rule.getOperator(), rule.getValue(), rule.getDuration());
         alertData.setAlertReason(alertReason);
-        alertData.setStatus("0");
-        alertData.setType(String.valueOf(rule.getAlertDataType()));
+        alertData.setStatus(0);
+        alertData.setType(rule.getAlertDataType());
 
         List<AlertData> list;
         if (CollUtil.isEmpty(allUserIds)) {
             //没有通知人时，保存一条无关联用户的报警记录
-            alertData.setUserId("");
+            alertData.setUserId(null);
             list = java.util.Collections.singletonList(alertData);
         } else {
             //为每个通知人各生成一条报警记录
             list = allUserIds.stream().map(userId -> {
                 AlertData dbAlertData = BeanUtil.toBean(alertData, AlertData.class);
-                dbAlertData.setUserId(String.valueOf(userId));
+                dbAlertData.setUserId(userId.intValue());
                 dbAlertData.setId(null);
                 return dbAlertData;
             }).collect(Collectors.toList());

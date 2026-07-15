@@ -1,8 +1,6 @@
 package com.zzyl.nursing.service.impl;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -45,7 +43,7 @@ public class AlertDataServiceImpl extends ServiceImpl<AlertDataMapper, AlertData
             wrapper.eq(AlertData::getId, alertData.getId());
         }
         // 状态筛选
-        if (StringUtils.isNotEmpty(alertData.getStatus())) {
+        if (alertData.getStatus() != null) {
             wrapper.eq(AlertData::getStatus, alertData.getStatus());
         }
         // 时间范围筛选
@@ -73,14 +71,14 @@ public class AlertDataServiceImpl extends ServiceImpl<AlertDataMapper, AlertData
      * 处理报警数据
      */
     @Override
-    public int handleAlertData(Long id, String processingResult, Long processorId, String processorName) {
+    public int handleAlertData(Long id, String processingResult, LocalDateTime processingTime, Long processorId, String processorName) {
         AlertData alertData = new AlertData();
         alertData.setId(id);
-        alertData.setStatus("1");
+        alertData.setStatus(1);
         alertData.setProcessingResult(processingResult);
+        alertData.setProcessingTime(processingTime);
         alertData.setProcessorId(processorId);
         alertData.setProcessorName(processorName);
-        alertData.setProcessingTime(LocalDateTime.now());
         return alertDataMapper.updateById(alertData);
     }
 }

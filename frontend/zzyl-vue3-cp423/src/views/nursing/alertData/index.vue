@@ -30,7 +30,11 @@
         }}</template>
       </el-table-column>
       <el-table-column label="接入位置" align="center" prop="accessLocation" width="180" />
-      <el-table-column label="数据值" align="center" prop="dataValue" width="180" />
+      <el-table-column label="数据值" align="center" prop="dataValue" width="180">
+        <template #default="scope">
+          {{ formatDecimal(scope.row.dataValue) }}
+        </template>
+      </el-table-column>
       <el-table-column label="报警时间" align="center" prop="createTime" width="200" />
       <el-table-column label="报警规则" align="center" prop="alertReason" width="200" />
       <el-table-column label="处理结果" align="center" prop="processingResult" width="320">
@@ -103,7 +107,7 @@ const data = reactive({
   form: {},
   queryParams: {
     pageNum: 1,
-    pageSize: 10,
+    pageSize: 5,
     deviceName: '',
     startTime: '',
     endTime: '',
@@ -117,6 +121,13 @@ const data = reactive({
 });
 
 const { queryParams, form, rules } = toRefs(data);
+
+/** 保留一位小数 */
+function formatDecimal(val) {
+  if (val === null || val === undefined || val === '') return '--';
+  const num = parseFloat(val);
+  return isNaN(num) ? val : num.toFixed(1);
+}
 
 /** 查询报警数据列表 */
 function getList() {
@@ -151,7 +162,7 @@ const handleSub = async (val) => {
 function handleQuery() {
   // queryParams.value = {};
   queryParams.value.pageNum = 1;
-  queryParams.value.pageSize = 10;
+  queryParams.value.pageSize = 5;
   getList();
 }
 

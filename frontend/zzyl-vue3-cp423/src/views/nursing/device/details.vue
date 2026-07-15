@@ -284,7 +284,9 @@ const getPropertyStatus = async (basedata) => {
   const res = await getPropertyStatusList(statusObj.value); // 获取列表数据
   if (res.code === 200) {
     // res.data 是后端返回的 List<{functionId, value, eventTime}>
-    publishedData.value = (res.data || []).map(item => {
+    publishedData.value = (res.data || [])
+      .filter(item => propertyNameMap.value.hasOwnProperty(item.functionId))
+      .map(item => {
       const v = Number(item.value);
       return {
         identifier: item.functionId,

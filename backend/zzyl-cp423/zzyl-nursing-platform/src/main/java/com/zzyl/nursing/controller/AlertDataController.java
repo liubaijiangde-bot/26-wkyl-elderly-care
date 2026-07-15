@@ -1,6 +1,7 @@
 package com.zzyl.nursing.controller;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
@@ -47,11 +48,29 @@ public class AlertDataController extends BaseController
     @ApiOperation("查询报警数据列表")
     @PreAuthorize("@ss.hasPermi('nursing:alertData:list')")
     @GetMapping("/list")
-    public TableDataInfo<List<AlertData>> list(@ApiParam("报警数据查询条件") AlertData alertData)
+    public TableDataInfo<List<AlertData>> list(
+            @ApiParam("报警数据查询条件") AlertData alertData,
+            @ApiParam("页码") @RequestParam(required = false) Integer pageNum,
+            @ApiParam("页面大小") @RequestParam(required = false) Integer pageSize,
+            @ApiParam("开始报警时间") @RequestParam(required = false) String startTime,
+            @ApiParam("结束报警时间") @RequestParam(required = false) String endTime)
     {
-        startPage();
-        List<AlertData> list = alertDataService.list();
-        return getDataTable(list);
+        if (pageNum == null) pageNum = 1;
+        if (pageSize == null) pageSize = 5;
+
+        LocalDateTime start = null;
+        LocalDateTime end = null;
+        try {
+            if (startTime != null && !startTime.isEmpty()) {
+                start = LocalDateTime.parse(startTime, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            }
+            if (endTime != null && !endTime.isEmpty()) {
+                end = LocalDateTime.parse(endTime, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            }
+        } catch (Exception ignored) {
+        }
+
+        return alertDataService.selectAlertDataPage(alertData, pageNum, pageSize, start, end);
     }
 
     /**
@@ -125,9 +144,22 @@ public class AlertDataController extends BaseController
             HttpServletRequest request) {
         Long id = params.get("id") != null ? Long.valueOf(params.get("id").toString()) : null;
         String processingResult = params.get("processingResult") != null ? params.get("processingResult").toString() : "";
+        String processingTimeStr = params.get("processingTime") != null ? params.get("processingTime").toString() : null;
 
         if (id == null) {
             return error("报警数据ID不能为空");
+        }
+
+        // 解析处理时间
+        LocalDateTime processingTime = null;
+        if (processingTimeStr != null && !processingTimeStr.isEmpty()) {
+            try {
+                processingTime = LocalDateTime.parse(processingTimeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            } catch (Exception ignored) {
+            }
+        }
+        if (processingTime == null) {
+            processingTime = LocalDateTime.now();
         }
 
         // 从token中获取当前用户信息
@@ -143,7 +175,7 @@ public class AlertDataController extends BaseController
         } catch (Exception ignored) {
         }
 
-        alertDataService.handleAlertData(id, processingResult, processorId, processorName);
+        alertDataService.handleAlertData(id, processingResult, processingTime, processorId, processorName);
         return success("操作成功");
     }
 }
