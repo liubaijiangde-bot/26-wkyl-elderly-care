@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.zzyl.nursing.domain.Elder;
 import com.zzyl.nursing.domain.NursingTask;
+import com.zzyl.nursing.dto.NursingTaskOperationDto;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 /**
@@ -67,4 +68,25 @@ public interface INursingTaskService extends IService<NursingTask>
      * @param elder 老人
      */
     void createMonthTask(Elder elder);
+
+    /**
+     * 取消护理任务
+     * @param dto 操作请求
+     * @return 结果
+     */
+    int cancelNursingTask(NursingTaskOperationDto dto);
+
+    /**
+     * 执行护理任务
+     * @param dto 操作请求
+     * @return 结果
+     */
+    int executeNursingTask(NursingTaskOperationDto dto);
+
+    /**
+     * 护理任务改期
+     * @param dto 操作请求
+     * @return 结果
+     */
+    int rescheduleNursingTask(NursingTaskOperationDto dto);
 }

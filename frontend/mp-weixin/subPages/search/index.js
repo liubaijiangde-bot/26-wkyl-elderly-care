@@ -66,14 +66,10 @@ const _sfc_main = {
       loading.value = false;
       await pages_api_service.getServiceList(params).then((res) => {
         if (res.code === 200) {
-          const {
-            data
-          } = res;
-          const items = data.records == null ? [] : data.records;
+          const items = res.rows == null ? [] : res.rows;
           moreStatus.value = items.length < 10 ? "no-more" : "more";
-          searchData.value.page == 1 ? itemData.value = void 0 : null;
-          itemData.value = [];
-          itemData.value = itemData.value.length > 0 && itemData.value.length !== void 0 ? [...itemData.value, ...items] : items;
+          searchData.value.pageNum == 1 ? itemData.value = void 0 : null;
+          itemData.value = itemData.value ? [...itemData.value, ...items] : items;
           let nameVal = searchName.value !== "" ? searchName.value : searchData.value.name;
           itemData.value.map((item, index) => {
             if (nameVal) {
@@ -85,8 +81,8 @@ const _sfc_main = {
               );
             }
           });
-          pages.value = data.pages;
-          if (data.pages === pageNum.value) {
+          pages.value = res.pages;
+          if (res.pages === pageNum.value) {
             moreStatus.value = "noMore";
           }
           common_vendor.index.stopPullDownRefresh();
@@ -95,7 +91,7 @@ const _sfc_main = {
         }
       }).catch((err) => {
         common_vendor.index.showToast({
-          title: err.msg,
+          title: err.msg || err.message || "网络请求失败",
           duration: 1e3,
           icon: "none"
         });

@@ -88,14 +88,16 @@ public class NursingPlanServiceImpl extends ServiceImpl<NursingPlanMapper, Nursi
         BeanUtils.copyProperties(nursingPlanDto, nursingPlan);
         save(nursingPlan);      // mybatisPlus的save()保存完数据后，会自动返回主键
 
-        // 2.批量保存护理计划关联的护理项目
+        // 2.批量保存护理计划关联的护理项目（修复：projectPlans 为 null 或空时跳过）
         List<NursingProjectPlan> projectPlans = nursingPlanDto.getProjectPlans();
-        int rows = nursingProjectPlanMapper.insertBatch(projectPlans, nursingPlan.getId());
+        int rows = 0;
+        if (projectPlans != null && !projectPlans.isEmpty()) {
+            rows = nursingProjectPlanMapper.insertBatch(projectPlans, nursingPlan.getId());
+        }
 
         // 3.返回结果
-        int flag = rows > 0 ? 1 : 0;
         deletCache();
-        return flag;
+        return 1;
     }
 
     /**

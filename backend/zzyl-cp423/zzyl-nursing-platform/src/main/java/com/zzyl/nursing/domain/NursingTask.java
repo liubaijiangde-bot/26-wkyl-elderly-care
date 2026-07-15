@@ -96,10 +96,10 @@ public class NursingTask extends BaseEntity
     private String taskImage;
 
     /** 任务类型 1护理计划外 2护理计划内 */
+    @Excel(name = "任务类型  1护理计划外 2护理计划内")
     @ApiModelProperty(value = "任务类型 1护理计划外 2护理计划内")
     @TableField("task_type")
     private Integer taskType;
-
 
     // 护理员姓名（多个逗号拼接，取自 sys_user.nick_name）
     @Excel(name = "护理员姓名")

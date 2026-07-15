@@ -53,7 +53,10 @@ const _sfc_main = {
             c: common_vendor.t(item.nursingRequirement),
             d: common_vendor.t(common_vendor.unref(utils_index.decimalsReplenish)(item.price)),
             e: common_vendor.t(item.unit),
-            f: index,
+            // [修复] Step5: wx:key 从 index 改为 item.id
+            // 原代码 f: index → 用数组下标当key，数据变化时WeChat无法正确diff
+            // 现改为 item.id 唯一标识，id为null时兜底用 "item-下标"
+            f: item.id != null ? String(item.id) : "item-" + index,
             g: common_vendor.o(($event) => handleDetail(item.id), index)
           };
         }),

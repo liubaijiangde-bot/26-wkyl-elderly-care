@@ -2,17 +2,17 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="110px">
       <el-form-item label="老人姓名：" prop="elderName">
-        <el-input v-model="queryParams.elderName" placeholder="请输入" clearable @keyup.enter="handleQuery" />
+        <el-input v-model="queryParams.elderName" placeholder="请输入" clearable style="width: 120px" @keyup.enter="handleQuery"/>
       </el-form-item>
       <el-form-item label="护理员姓名：" prop="nurseId">
-        <el-select v-model="queryParams.nurseId" placeholder="请选择" clearable>
+        <el-select v-model="queryParams.nurseId" placeholder="请选择" clearable style="width: 100px">
           <el-option v-for="item in nurseList" :key="item.userId" :label="item.nickName" :value="item.userId">
             {{ item.nickName }}
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="护理项目：" prop="projectId">
-        <el-select v-model="queryParams.projectId" placeholder="请选择" clearable>
+        <el-select v-model="queryParams.projectId" placeholder="请选择" clearable style="width: 150px">
           <el-option v-for="item in nursingProjectOptions" :key="item.value" :label="item.label" :value="item.value">
             {{ item.label }}
           </el-option>
@@ -20,8 +20,8 @@
       </el-form-item>
       <el-form-item label="期望服务时间：" prop="timeData">
         <el-date-picker v-model="queryParams.timeData" type="datetimerange" start-placeholder="开始时间"
-          end-placeholder="结束时间" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss"
-          date-format="YYYY/MM/DD ddd" time-format="A hh:mm:ss" @change="handleTimeData" clearable />
+                        end-placeholder="结束时间" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss"
+                        date-format="YYYY/MM/DD ddd" time-format="A hh:mm:ss" @change="handleTimeData" clearable/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -34,60 +34,64 @@
     </div>
     <!-- 表格 -->
     <el-table v-loading="loading" :data="nursingTaskDataList">
-      <el-table-column label="序号" type="index" align="center" width="55" />
-      <el-table-column label="老人姓名" align="center" prop="elderName" width="150" />
-      <el-table-column label="床位号" align="center" prop="bedNumber" width="150" />
-      <el-table-column label="护理项目名称" align="center" prop="projectName" width="200" />
+      <el-table-column label="序号" type="index" align="center" width="55"/>
+      <el-table-column label="老人姓名" align="center" prop="elderName" width="150"/>
+      <el-table-column label="床位号" align="center" prop="bedNumber" width="150"/>
+      <el-table-column label="护理项目名称" align="center" prop="projectName" width="200"/>
       <el-table-column label="项目类型" align="center" prop="taskType" width="180">
         <template #default="scope">{{
-          scope.row.taskType === 2 ? '护理计划内' : '护理计划外'
-        }}</template>
+            scope.row.taskType === 2 ? '护理计划内' : '护理计划外'
+          }}
+        </template>
       </el-table-column>
-      <el-table-column label="护理员姓名" align="center" prop="nursingName" width="220" />
-      <el-table-column label="期望服务时间" align="center" prop="estimatedServerTime" width="200" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
+      <el-table-column label="护理员姓名" align="center" prop="nursingName" width="220"/>
+      <el-table-column label="期望服务时间" align="center" prop="estimatedServerTime" width="200"/>
+      <el-table-column label="创建时间" align="center" prop="createTime" width="180"/>
       <el-table-column label="操作" align="center" fixed="right" width="300">
         <template #default="scope">
           <el-button v-if="scope.row.status === 1" link type="primary" icon="CircleClose"
-            @click="handleCancel(scope.row)">取消</el-button>
+                     @click="handleCancel(scope.row)">取消
+          </el-button>
           <el-button link type="primary" icon="View" @click="handleCheck(scope.row)">查看</el-button>
           <el-button v-if="scope.row.status === 1" link type="primary" icon="Edit"
-            :class="scope.row.count ? 'disabled' : ''" @click="handleExecute(scope.row)">执行</el-button>
+                     :class="scope.row.count ? 'disabled' : ''" @click="handleExecute(scope.row)">执行
+          </el-button>
           <el-button v-if="scope.row.status === 1" link type="primary" icon="Tickets"
-            :class="scope.row.count ? 'disabled' : ''" @click="handleChangeDate(scope.row)">改期</el-button>
+                     :class="scope.row.count ? 'disabled' : ''" @click="handleChangeDate(scope.row)">改期
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize" @pagination="getList" />
+                v-model:limit="queryParams.pageSize" @pagination="getList"/>
     <!-- 取消弹窗 -->
     <CancelDialogFrom ref="formRef" :visible="visible" :title="title" :data="formBaseData" @handle-close="handleClose"
-      @handle-edit-form="handleEditForm">
+                      @handle-edit-form="handleEditForm">
     </CancelDialogFrom>
     <!-- end -->
     <!-- 执行弹层 -->
     <DialogFormExecute ref="formRef" :visible="dialogVisibleExecute" @handle-close="handleClose"
-      @handle-submit="handleSubmit"></DialogFormExecute>
+                       @handle-submit="handleSubmit"></DialogFormExecute>
     <!-- end -->
     <!-- 改期弹层 -->
     <DialogFormTime :visible="dialogVisible" :timeData="timeData" @handle-close="handleClose"
-      @handle-submit="handleSubmitTime"></DialogFormTime>
+                    @handle-submit="handleSubmitTime"></DialogFormTime>
     <!-- end -->
   </div>
 </template>
 
 <script setup name="AlertData">
 // 接口
-import { listAlertData, handleAlertRule } from '@/api/nursing/alertData';
+import {listAlertData, handleAlertRule} from '@/api/nursing/alertData';
 import {
   listNursingTask,
   cancelPlan,
   executePlan,
   changePlanTime
 } from '@/api/nursing/task';
-import { getAllUserList } from '@/api/system/user';
-import { getAllProjects } from '@/api/nursing/project';
+import {getAllUserList} from '@/api/system/user';
+import {getAllProjects} from '@/api/nursing/project';
 import dayjs from 'dayjs';
 // 组件
 import SwitchBar from '@/components/switchBar/switchBar.vue';
@@ -97,8 +101,9 @@ import CancelDialogFrom from './components/CancelDialogFrom.vue';
 import DialogFormExecute from './components/DialogFormExecute.vue';
 // 改期弹窗
 import DialogFormTime from './components/DialogFormTime.vue'
-import { arrangeTabData } from '@/utils/commonData';
-const { proxy } = getCurrentInstance();
+import {arrangeTabData} from '@/utils/commonData';
+
+const {proxy} = getCurrentInstance();
 const router = useRouter();
 const nursingTaskDataList = ref([]);
 const open = ref(false);
@@ -127,12 +132,12 @@ const data = reactive({
   },
   rules: {
     deviceName: [
-      { required: true, message: '设备名称不能为空', trigger: 'blur' },
+      {required: true, message: '设备名称不能为空', trigger: 'blur'},
     ],
   },
 });
 
-const { queryParams, form, rules } = toRefs(data);
+const {queryParams, form, rules} = toRefs(data);
 
 /** 查询报警数据列表 */
 function getList() {
@@ -173,7 +178,7 @@ const handleClose = () => {
 };
 // 取消任务
 const handleEditForm = async (val) => {
-  const res = await cancelPlan({ ...val, ...{ taskId: taskId.value } });
+  const res = await cancelPlan({...val, ...{taskId: taskId.value}});
   if (res.code === 200) {
     proxy.$modal.msgSuccess('编辑成功');
     getList();
@@ -190,10 +195,10 @@ const handleExecute = (row) => {
 const handleSubmit = async (val) => {
   const res = await executePlan({
     ...val,
-    ...{ taskId: taskId.value },
+    ...{taskId: taskId.value},
     ...{
       estimatedServerTime: dayjs(val.estimatedServerTime).format(
-        'YYYY-MM-DD HH:mm:ss'
+          'YYYY-MM-DD HH:mm:ss'
       ),
     },
   });
@@ -214,7 +219,7 @@ const handleChangeDate = (row) => {
 }
 //改期
 const handleSubmitTime = async (val) => {
-  const res = await changePlanTime({ ...val, ...{ taskId: taskId.value } })
+  const res = await changePlanTime({...val, ...{taskId: taskId.value}})
   if (res.code === 200) {
     proxy.$modal.msgSuccess('修改成功')
     getList()
@@ -225,7 +230,7 @@ const handleSubmitTime = async (val) => {
 }
 // 获取护理员列表
 const getAllUserListFunc = async () => {
-  const res = await getAllUserList({ deptId: '201' });
+  const res = await getAllUserList({deptId: '201'});
   nurseList.value = res.data;
 };
 //查询所有护理项目
@@ -234,6 +239,7 @@ const getAllProjectList = () => {
     nursingProjectOptions.value = res.data;
   });
 };
+
 /** 搜索按钮操作 */
 function handleQuery() {
 

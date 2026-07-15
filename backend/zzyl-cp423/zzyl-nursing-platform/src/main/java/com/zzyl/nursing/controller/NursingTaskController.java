@@ -4,6 +4,7 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import com.zzyl.common.core.domain.R;
+import com.zzyl.nursing.dto.NursingTaskOperationDto;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -45,7 +46,7 @@ public class NursingTaskController extends BaseController
      */
     @GetMapping("/list")
     @ApiOperation(value = "获取护理任务列表")
-    public TableDataInfo<List<NursingTask>> list(@ApiParam(value = "护理任务查询条件") NursingTask nursingTask)
+    public TableDataInfo<NursingTask> list(@ApiParam(value = "护理任务查询条件") NursingTask nursingTask)
     {
         startPage();
         List<NursingTask> list = nursingTaskService.selectNursingTaskList(nursingTask);
@@ -106,5 +107,38 @@ public class NursingTaskController extends BaseController
     public AjaxResult remove(@ApiParam(value = "护理任务ID数组", required = true) @PathVariable Long[] ids)
     {
         return toAjax(nursingTaskService.deleteNursingTaskByIds(ids));
+    }
+
+    /**
+     * 取消任务
+     */
+    @Log(title = "护理任务", businessType = BusinessType.UPDATE)
+    @PutMapping("/cancel")
+    @ApiOperation("取消护理任务")
+    public AjaxResult cancel(@RequestBody NursingTaskOperationDto dto)
+    {
+        return toAjax(nursingTaskService.cancelNursingTask(dto));
+    }
+
+    /**
+     * 执行任务
+     */
+    @Log(title = "护理任务", businessType = BusinessType.UPDATE)
+    @PutMapping("/do")
+    @ApiOperation("执行护理任务")
+    public AjaxResult doTask(@RequestBody NursingTaskOperationDto dto)
+    {
+        return toAjax(nursingTaskService.executeNursingTask(dto));
+    }
+
+    /**
+     * 任务改期
+     */
+    @Log(title = "护理任务", businessType = BusinessType.UPDATE)
+    @PutMapping("/updateTime")
+    @ApiOperation("修改护理任务执行时间")
+    public AjaxResult updateTime(@RequestBody NursingTaskOperationDto dto)
+    {
+        return toAjax(nursingTaskService.rescheduleNursingTask(dto));
     }
 }

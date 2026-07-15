@@ -31,7 +31,8 @@ import com.zzyl.nursing.vo.NursingProjectPlanVo;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zzyl.common.core.domain.entity.SysUser;
-import java.util.Map;
+import com.zzyl.nursing.dto.NursingTaskOperationDto;
+import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
 /**
@@ -176,6 +177,56 @@ public class NursingTaskServiceImpl extends ServiceImpl<NursingTaskMapper, Nursi
     }
 
     /**
+     * 取消护理任务
+     */
+    @Override
+    public int cancelNursingTask(NursingTaskOperationDto dto) {
+        NursingTask task = getById(dto.getTaskId());
+        if (task == null) {
+            return 0;
+        }
+        task.setStatus(3); // 已关闭
+        task.setCancelReason(dto.getReason());
+        return updateById(task) ? 1 : 0;
+    }
+
+    /**
+     * 执行护理任务
+     */
+    @Override
+    public int executeNursingTask(NursingTaskOperationDto dto) {
+        NursingTask task = getById(dto.getTaskId());
+        if (task == null) {
+            return 0;
+        }
+        task.setStatus(2); // 已执行
+        task.setMark(dto.getMark());
+        task.setTaskImage(dto.getTaskImage());
+        task.setRealServerTime(LocalDateTime.now());
+        if (dto.getEstimatedServerTime() != null && !dto.getEstimatedServerTime().isEmpty()) {
+            task.setEstimatedServerTime(LocalDateTime.parse(dto.getEstimatedServerTime(),
+                    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        }
+        return updateById(task) ? 1 : 0;
+    }
+
+    /**
+     * 护理任务改期
+     */
+    @Override
+    public int rescheduleNursingTask(NursingTaskOperationDto dto) {
+        NursingTask task = getById(dto.getTaskId());
+        if (task == null) {
+            return 0;
+        }
+        if (dto.getEstimatedServerTime() != null && !dto.getEstimatedServerTime().isEmpty()) {
+            task.setEstimatedServerTime(LocalDateTime.parse(dto.getEstimatedServerTime(),
+                    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        }
+        return updateById(task) ? 1 : 0;
+    }
+
+    /**
      * 根据 nursing_id（可能多个、逗号拼接）查询 sys_user 的 nick_name 并逗号拼接返回
      */
     private String buildNursingNames(String nursingIds) {
@@ -208,7 +259,6 @@ public class NursingTaskServiceImpl extends ServiceImpl<NursingTaskMapper, Nursi
         nursingTask.setTaskType(2);                          // 护理计划内（NOT NULL 必填）
         nursingTask.setNursingId(nursingIds);
         nursingTask.setNursingName(buildNursingNames(nursingIds)); // 新增：写入护理员姓名
-        nursingTask.setElderName(elder.getName());
         nursingTask.setElderName(elder.getName());
         nursingTask.setBedNumber(checkIn.getBedNumber());
         nursingTask.setEstimatedServerTime(LocalDateTime.now().plusHours(4)); // 创建时间后4小时

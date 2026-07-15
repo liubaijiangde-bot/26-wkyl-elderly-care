@@ -10,14 +10,13 @@ const _sfc_main = {
   },
   setup(__props) {
     const props = __props;
-    const capsuleBottom = ref();
-    onLoad(() => {
-      common_vendor.index.getSystemInfo({
-        success: () => {
-          capsuleBottom.value = common_vendor.index.getMenuButtonBoundingClientRect().bottom + 18;
-        }
-      });
-    });
+    const capsuleBottom = common_vendor.ref();
+    try {
+      const systemInfo = common_vendor.index.getSystemInfoSync();
+      capsuleBottom.value = common_vendor.index.getMenuButtonBoundingClientRect().bottom + 18;
+    } catch (e) {
+      capsuleBottom.value = 100;
+    }
     const handleTo = () => {
       props.handleToRefresh();
     };

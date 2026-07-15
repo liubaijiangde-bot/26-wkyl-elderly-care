@@ -33,7 +33,9 @@ const _sfc_main = {
     });
     const pageNum = common_vendor.ref(1);
     const pages = common_vendor.ref(0);
-    const isSendRequest = common_vendor.ref(false);
+    const hasMore = common_vendor.ref(true);
+    const isLoadingMore = common_vendor.ref(false);
+    let reachBottomTimer = null;
     const capsuleBottom = common_vendor.ref();
     common_vendor.onLoad(() => {
       common_vendor.index.getSystemInfo({
@@ -43,6 +45,13 @@ const _sfc_main = {
       });
     });
     common_vendor.onShow(() => {
+      if (reachBottomTimer) {
+        clearTimeout(reachBottomTimer);
+        reachBottomTimer = null;
+      }
+      pageNum.value = 1;
+      hasMore.value = true;
+      isLoadingMore.value = false;
       itemData.value = [];
       getNewData();
     });
@@ -51,23 +60,22 @@ const _sfc_main = {
         ...params,
         pageNum: pageNum.value
       };
-      if (isSendRequest.value) {
+      if (!hasMore.value) {
+        isLoadingMore.value = false;
         return;
       }
       moreStatus.value = "loading";
       loading.value = false;
       await pages_api_family.getElderList(params).then((res) => {
         if (res.code === 200) {
-          const {
-            data
-          } = res;
-          const items = data == null ? [] : data;
-          moreStatus.value = items.length < 10 ? "no-more" : "more";
-          params.page == 1 ? itemData.value = void 0 : null;
+          // res.data 是数组，res.pages 是总页数
+          const items = res.data == null ? [] : res.data;
+          hasMore.value = items.length >= params.pageSize;
+          moreStatus.value = hasMore.value ? "more" : "noMore";
+          params.pageNum == 1 ? itemData.value = void 0 : null;
           itemData.value = itemData.value ? [...itemData.value, ...items] : items;
-          pages.value = Number(data.pages);
-          if (data.pages === pageNum.value) {
-            isSendRequest.value = true;
+          pages.value = res.pages || 0;
+          if (!hasMore.value) {
             moreStatus.value = "noMore";
           }
           common_vendor.index.stopPullDownRefresh();
@@ -81,22 +89,35 @@ const _sfc_main = {
           icon: "none"
         });
         netStatus.value = false;
+      }).finally(() => {
+        isLoadingMore.value = false;
       });
     };
     const handleToRefresh = () => {
-      params.value.pageNum = 1;
+      if (reachBottomTimer) {
+        clearTimeout(reachBottomTimer);
+        reachBottomTimer = null;
+      }
+      params.pageNum = 1;
+      pageNum.value = 1;
+      hasMore.value = true;
+      isLoadingMore.value = false;
       getNewData();
     };
     const onReachBottom = () => {
-      if (pageNum.value >= pages.value) {
+      if (isLoadingMore.value) {
+        return false;
+      }
+      if (!hasMore.value) {
         moreStatus.value = "noMore";
         return false;
       }
+      isLoadingMore.value = true;
       moreStatus.value = "loading";
-      const times = setTimeout(() => {
+      reachBottomTimer = setTimeout(() => {
+        reachBottomTimer = null;
         pageNum.value++;
         getNewData();
-        clearTimeout(times);
       }, 1e3);
     };
     const subUnbind = async () => {
@@ -105,7 +126,9 @@ const _sfc_main = {
           utils_index.tostTip("解绑成功");
           setTimeout(() => {
             operate.value.popup.close();
-            params.page = 1;
+            pageNum.value = 1;
+            hasMore.value = true;
+            itemData.value = [];
             getNewData();
             clearTimeout();
           }, 1e3);
@@ -121,6 +144,7 @@ const _sfc_main = {
         url: "/pages/family/binding"
       });
     };
+    const _setTabIndex = () => {};
     return (_ctx, _cache) => {
       return common_vendor.e({
         a: common_vendor.p({
@@ -129,7 +153,7 @@ const _sfc_main = {
         }),
         b: netStatus.value
       }, netStatus.value ? common_vendor.e({
-        c: common_vendor.o(_ctx.setTabIndex),
+        c: common_vendor.o(_setTabIndex),
         d: common_vendor.o(handleUnbind),
         e: common_vendor.o(onReachBottom),
         f: common_vendor.p({
