@@ -1,7 +1,6 @@
 package com.zzyl.nursing.vo;
 
 import com.zzyl.nursing.domain.Contract;
-import com.zzyl.nursing.vo.CheckInConfigVo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

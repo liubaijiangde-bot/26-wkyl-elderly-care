@@ -2,9 +2,7 @@ package com.zzyl.nursing.controller;
 
 import java.util.List;
 import java.util.Map;
-import javax.servlet.http.HttpServletResponse;
 
-import com.zzyl.common.core.domain.R;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -19,17 +17,13 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import com.zzyl.common.annotation.Log;
 import com.zzyl.common.core.controller.BaseController;
 import com.zzyl.common.core.domain.AjaxResult;
-import com.zzyl.common.enums.BusinessType;
 import com.zzyl.nursing.domain.Device;
 import com.zzyl.nursing.dto.DeviceDto;
 import com.zzyl.nursing.service.IDeviceService;
 import com.zzyl.nursing.service.IDeviceDataService;
-import com.zzyl.common.utils.poi.ExcelUtil;
 import com.zzyl.common.core.page.TableDataInfo;
 
 /**

@@ -1,5 +1,6 @@
-<template>
+﻿<template>
   <router-view />
+  <chat-assistant />
 </template>
 
 <script setup>

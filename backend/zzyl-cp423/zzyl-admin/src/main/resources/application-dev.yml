@@ -1,10 +1,15 @@
 # 开发环境配置 —— 激活后使用 MockWechatServiceImpl 替代真实微信调用
 spring:
-  redis:
-    host: ***REMOVED***
-    port: 6379
-    password: 123456
-    database: 0
+#  redis:
+#    host: ***REMOVED***
+#    port: 6379
+#    password: 123456
+#    database: 0
+    redis:
+      host: 192.168.254.128
+      port: 6379
+      password: ***REMOVED***
+      database: 1
 
 # 开发环境可降低日志级别
 logging:

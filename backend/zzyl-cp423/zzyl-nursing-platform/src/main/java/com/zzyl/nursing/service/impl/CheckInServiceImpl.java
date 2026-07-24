@@ -6,9 +6,12 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import com.alibaba.fastjson2.JSON;
-import com.zzyl.common.utils.DateUtils;
+import com.zzyl.nursing.domain.Elder;
 import com.zzyl.nursing.domain.Contract;
-import com.zzyl.nursing.dto.*;
+import com.zzyl.nursing.dto.CheckInApplyDto;
+import com.zzyl.nursing.dto.CheckInConfigDto;
+import com.zzyl.nursing.dto.CheckInContractDto;
+import com.zzyl.nursing.dto.CheckInElderDto;
 import com.zzyl.nursing.mapper.CheckInConfigMapper;
 import com.zzyl.nursing.mapper.ContractMapper;
 import com.zzyl.nursing.mapper.ElderMapper;
@@ -86,7 +89,7 @@ public class CheckInServiceImpl extends ServiceImpl<CheckInMapper, CheckIn> impl
         vo.setCheckInConfigVo(configVo);
 
         // 3. 封装 checkInElderVo —— 通过老人ID查询老人表，BeanUtils复制
-        com.zzyl.nursing.domain.Elder elder = elderMapper.selectById(checkIn.getElderId());
+        Elder elder = elderMapper.selectById(checkIn.getElderId());
         if (elder != null) {
             CheckInElderVo elderVo = new CheckInElderVo();
             BeanUtils.copyProperties(elder, elderVo);
@@ -130,7 +133,7 @@ public class CheckInServiceImpl extends ServiceImpl<CheckInMapper, CheckIn> impl
     @Override
     public void applyCheckIn(CheckInApplyDto applyDto) {
         // 1. 保存/更新老人信息
-        com.zzyl.nursing.domain.Elder elder = new com.zzyl.nursing.domain.Elder();
+        Elder elder = new Elder();
         CheckInElderDto elderDto = applyDto.getCheckInElderDto();
         if (elderDto != null) {
             BeanUtils.copyProperties(elderDto, elder);

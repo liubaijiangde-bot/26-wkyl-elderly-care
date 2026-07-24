@@ -1,8 +1,6 @@
 package com.zzyl.nursing.service.impl;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -14,7 +12,7 @@ import java.util.stream.Collectors;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.LocalDateTimeUtil;
+
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
@@ -291,22 +289,11 @@ public class DeviceServiceImpl extends ServiceImpl<DeviceMapper, Device> impleme
         DeviceDetailVo deviceVo = BeanUtil.toBean(device, DeviceDetailVo.class);
         deviceVo.setDeviceStatus(response.getStatus());
 
-        // 解析激活时间，官方格式: yyyy-MM-dd'T'HH:mm:ss.SSS'Z' (含毫秒)
+        // 解析激活时间，OffsetDateTime 原生支持 ISO 8601 带 Z 时区格式
         String activeTimeStr = response.getActiveTime();
         if (StrUtil.isNotEmpty(activeTimeStr)) {
             try {
-                LocalDateTime activeTime;
-                if (activeTimeStr.contains("-")) {
-                    // 格式: 2019-03-03T08:10:111.122Z
-                    activeTime = LocalDateTimeUtil.parse(activeTimeStr, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
-                } else {
-                    // 格式: 20190303T081011Z
-                    activeTime = LocalDateTimeUtil.parse(activeTimeStr, "yyyyMMdd'T'HHmmss'Z'");
-                }
-                //日期时区转换 (UTC -> Asia/Shanghai)
-                activeTime = activeTime.atZone(ZoneId.from(ZoneOffset.UTC))
-                        .withZoneSameInstant(ZoneId.of("Asia/Shanghai"))
-                        .toLocalDateTime();
+                OffsetDateTime activeTime = OffsetDateTime.parse(activeTimeStr);
                 deviceVo.setActiveTime(activeTime);
             } catch (Exception e) {
                 log.warn("解析设备激活时间失败: {}", activeTimeStr, e);
@@ -347,11 +334,8 @@ public class DeviceServiceImpl extends ServiceImpl<DeviceMapper, Device> impleme
         }
         //处理上报时间日期（设备影子事件时间格式: yyyyMMdd'T'HHmmss'Z'）
         String eventTimeStr = shadow.get(0).getReported().getEventTime();
-        LocalDateTime activeTime = LocalDateTimeUtil.parse(eventTimeStr, "yyyyMMdd'T'HHmmss'Z'");
-        //日期时区转换 (UTC -> Asia/Shanghai)
-        LocalDateTime eventTime = activeTime.atZone(ZoneId.from(ZoneOffset.UTC))
-                .withZoneSameInstant(ZoneId.of("Asia/Shanghai"))
-                .toLocalDateTime();
+        OffsetDateTime eventTime = OffsetDateTime.parse(eventTimeStr,
+                java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmssX"));
         //构建返回数据
         cn.hutool.json.JSONObject jsonObject = JSONUtil.parseObj(shadow.get(0).getReported().getProperties());
         List<Map<String, Object>> list = new ArrayList<>();

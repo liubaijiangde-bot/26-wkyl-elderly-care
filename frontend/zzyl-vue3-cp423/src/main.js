@@ -1,4 +1,4 @@
-import { createApp } from 'vue'
+﻿import { createApp } from 'vue'
 
 import Cookies from 'js-cookie'
 
@@ -42,6 +42,8 @@ import ImageUpload from "@/components/ImageUpload"
 import ImagePreview from "@/components/ImagePreview"
 // 字典标签组件
 import DictTag from '@/components/DictTag'
+// AI助手组件
+import ChatAssistant from '@/components/ChatAssistant/index.vue'
 
 const app = createApp(App)
 
@@ -63,6 +65,7 @@ app.component('ImageUpload', ImageUpload)
 app.component('ImagePreview', ImagePreview)
 app.component('RightToolbar', RightToolbar)
 app.component('Editor', Editor)
+app.component('ChatAssistant', ChatAssistant)
 
 app.use(router)
 app.use(store)

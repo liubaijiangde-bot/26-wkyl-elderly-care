@@ -1,6 +1,5 @@
 package com.zzyl.nursing.domain;
 
-import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -10,6 +9,8 @@ import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import com.zzyl.common.annotation.Excel;
 import com.zzyl.common.core.domain.BaseEntity;
+
+import java.time.LocalDateTime;
 
 /**
  * 设备数据对象 device_data
@@ -86,8 +87,8 @@ public class DeviceData extends BaseEntity
     private String dataValue;
 
     // 数据上报时间
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "数据上报时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("数据上报时间")
     private LocalDateTime alarmTime;
 

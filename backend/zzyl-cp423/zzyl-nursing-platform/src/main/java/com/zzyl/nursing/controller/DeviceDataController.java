@@ -1,8 +1,5 @@
 package com.zzyl.nursing.controller;
 
-import java.util.List;
-import javax.servlet.http.HttpServletResponse;
-
 import com.zzyl.common.core.domain.R;
 import com.zzyl.nursing.dto.DeviceDataPageReqDto;
 import io.swagger.annotations.Api;
@@ -24,7 +21,6 @@ import com.zzyl.common.core.domain.AjaxResult;
 import com.zzyl.common.enums.BusinessType;
 import com.zzyl.nursing.domain.DeviceData;
 import com.zzyl.nursing.service.IDeviceDataService;
-import com.zzyl.common.utils.poi.ExcelUtil;
 import com.zzyl.common.core.page.TableDataInfo;
 
 /**

@@ -3,7 +3,6 @@ package com.zzyl.nursing.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.zzyl.common.utils.SecurityUtils;
 import com.zzyl.common.utils.UserThreadLocal;
 import com.zzyl.nursing.domain.Reservation;
 import com.zzyl.nursing.mapper.ReservationMapper;

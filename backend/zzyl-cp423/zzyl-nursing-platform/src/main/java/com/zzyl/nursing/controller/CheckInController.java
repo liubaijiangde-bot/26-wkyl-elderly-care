@@ -4,6 +4,8 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import com.zzyl.common.core.domain.R;
+import com.zzyl.nursing.dto.CheckInApplyDto;
+import com.zzyl.nursing.vo.CheckInDetailVo;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
@@ -46,7 +48,7 @@ public class CheckInController extends BaseController
     @ApiOperation("查询入住详情")
     @PreAuthorize("@ss.hasPermi('nursing:in:query')")
     @GetMapping("/detail/{id}")
-    public R<com.zzyl.nursing.vo.CheckInDetailVo> detail(@ApiParam("入住ID") @PathVariable("id") Long id)
+    public R<CheckInDetailVo> detail(@ApiParam("入住ID") @PathVariable("id") Long id)
     {
         return R.ok(checkInService.selectCheckInDetailById(id));
     }
@@ -58,7 +60,7 @@ public class CheckInController extends BaseController
     @PreAuthorize("@ss.hasPermi('nursing:in:add')")
     @Log(title = "入住", businessType = BusinessType.INSERT)
     @PostMapping("/apply")
-    public AjaxResult apply(@ApiParam("入住申请信息") @RequestBody com.zzyl.nursing.dto.CheckInApplyDto applyDto)
+    public AjaxResult apply(@ApiParam("入住申请信息") @RequestBody CheckInApplyDto applyDto)
     {
         checkInService.applyCheckIn(applyDto);
         return success("申请成功");

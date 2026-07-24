@@ -3,6 +3,8 @@ package com.zzyl.nursing.service;
 import java.util.List;
 import com.zzyl.nursing.domain.CheckIn;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.zzyl.nursing.dto.CheckInApplyDto;
+import com.zzyl.nursing.vo.CheckInDetailVo;
 
 /**
  * 入住Service接口
@@ -34,14 +36,14 @@ public interface ICheckInService extends IService<CheckIn>
      * @param id 入住主键
      * @return 入住详情VO
      */
-    public com.zzyl.nursing.vo.CheckInDetailVo selectCheckInDetailById(Long id);
+    public CheckInDetailVo selectCheckInDetailById(Long id);
 
     /**
      * 申请入住（包含老人信息、家属、配置、合同）
      *
      * @param applyDto 入住申请DTO
      */
-    public void applyCheckIn(com.zzyl.nursing.dto.CheckInApplyDto applyDto);
+    public void applyCheckIn(CheckInApplyDto applyDto);
 
     /**
      * 新增入住

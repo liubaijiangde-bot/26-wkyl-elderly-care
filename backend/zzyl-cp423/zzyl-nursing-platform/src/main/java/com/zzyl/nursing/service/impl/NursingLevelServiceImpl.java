@@ -1,10 +1,8 @@
 package com.zzyl.nursing.service.impl;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.zzyl.common.core.redis.RedisCache;
 import com.zzyl.nursing.vo.NursingLevelVo;
 import org.springframework.beans.factory.annotation.Autowired;

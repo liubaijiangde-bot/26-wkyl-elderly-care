@@ -8,8 +8,6 @@ import com.zzyl.common.core.domain.entity.SysUser;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
-import java.util.List;
-
 /**
  * 护理任务Mapper接口
  * 

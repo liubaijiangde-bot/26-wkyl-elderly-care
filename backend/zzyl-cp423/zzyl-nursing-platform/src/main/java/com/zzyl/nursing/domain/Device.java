@@ -1,6 +1,6 @@
 package com.zzyl.nursing.domain;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -92,7 +92,7 @@ public class Device extends BaseEntity
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @Excel(name = "激活时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("激活时间")
-    private LocalDateTime activeTime;
+    private OffsetDateTime activeTime;
 
     // 位置回显字段
     @Excel(name = "位置回显字段")

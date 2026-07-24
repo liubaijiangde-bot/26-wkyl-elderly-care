@@ -2,7 +2,6 @@ package com.zzyl.nursing.controller;
 
 import com.zzyl.common.core.controller.BaseController;
 import com.zzyl.common.core.domain.AjaxResult;
-import com.zzyl.common.core.domain.R;
 import com.zzyl.common.core.page.TableDataInfo;
 import com.zzyl.nursing.domain.AlertRule;
 import com.zzyl.nursing.service.IAlertRuleService;
