@@ -69,7 +69,7 @@ def make_table(data, col_widths, highlight=None):
 elements = []
 
 # Title
-elements.append(Paragraph("中州养老健康管理中心", title_s))
+elements.append(Paragraph("万科养老健康管理中心", title_s))
 elements.append(Paragraph("老年人体检报告", sub_s))
 elements.append(Spacer(1, 8*mm))
 
@@ -79,7 +79,7 @@ basic = [
     ["姓    名", "张建国", "性    别", "男"],
     ["年    龄", "78岁", "出生日期", "1948-03-15"],
     ["身份证号", "110101194803151234", "联系电话", "13800138000"],
-    ["体检日期", "2026-06-15", "体检机构", "中州第一人民医院"],
+    ["体检日期", "2026-06-15", "体检机构", "万科第一人民医院"],
 ]
 elements.append(make_table(basic, [3*cm, 5*cm, 3*cm, 5*cm]))
 elements.append(Spacer(1, 6*mm))

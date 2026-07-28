@@ -2,7 +2,6 @@ package com.zzyl.nursing.controller.ai;
 
 import com.zzyl.common.core.domain.R;
 import com.zzyl.nursing.dto.ai.AiChatRequest;
-import com.zzyl.nursing.dto.ai.AiChatResponse;
 import com.zzyl.nursing.service.ai.AiAssistantService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -15,10 +14,16 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 中州养老AI助手Controller
+ * 万科养老AI助手Controller
+ * <p>
+ * 集成 Dify API，支持：
+ * - 1.2.1 内部知识问答
+ * - 1.2.2 查看养老院数据（老人基本信息/健康信息）
+ * <p>
+ * API Key 仅配置在后端 application.yml，前端不感知。
  *
  * @author alexis
- * @date 2026-07-24
+ * @date 2026-07-28
  */
 @Api(tags = "AI助手")
 @RestController
@@ -30,13 +35,16 @@ public class AiAssistantController {
 
     /**
      * AI聊天接口
+     * <p>
+     * 支持两种能力：
+     * 1. 内部知识问答 — 转发到 Dify API 调用知识库回答
+     * 2. 查看养老院数据 — 识别意图后查询本地数据库
      */
     @ApiOperation("AI聊天")
     @PostMapping("/chat")
-    public R<AiChatResponse> chat(@ApiParam("聊天请求") @RequestBody AiChatRequest request) {
+    public R<String> chat(@ApiParam("聊天请求") @RequestBody AiChatRequest request) {
         String reply = aiAssistantService.chat(request.getSessionId(), request.getMessage());
-        AiChatResponse response = new AiChatResponse(request.getSessionId(), reply);
-        return R.ok(response);
+        return R.ok(reply);
     }
 
     /**

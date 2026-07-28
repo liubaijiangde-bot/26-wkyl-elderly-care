@@ -199,3 +199,12 @@ deepseek:
 alert:
   deviceMaintainerRole: 维修工
   managerRole: 管理人员
+
+# Dify AI 大模型配置
+dify:
+  # API Key（通过环境变量 DIFY_API_KEY 设置可覆盖此处）
+  api-key: ***REMOVED***
+  # API 地址（Dify 服务器地址）
+  api-url: https://api.dify.ai/v1
+  # 请求超时（毫秒）
+  timeout: 60000

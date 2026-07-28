@@ -9294,7 +9294,7 @@ const pages = [
     path: "pages/index/index",
     style: {
       navigationStyle: "custom",
-      navigationBarTitleText: "中州养老",
+      navigationBarTitleText: "万科养老",
       enablePullDownRefresh: true
     }
   },
@@ -9512,7 +9512,7 @@ const subPackages = [
 ];
 const globalStyle = {
   navigationBarTextStyle: "black",
-  navigationBarTitleText: "中州养老",
+  navigationBarTitleText: "万科养老",
   backgroundColor: "#F8F8F8",
   onReachBottomDistance: 50,
   enablePullDownRefresh: true

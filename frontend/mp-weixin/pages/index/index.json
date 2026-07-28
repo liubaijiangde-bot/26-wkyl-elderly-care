@@ -1,6 +1,6 @@
 {
   "navigationStyle": "custom",
-  "navigationBarTitleText": "中州养老",
+  "navigationBarTitleText": "万科养老",
   "enablePullDownRefresh": true,
   "usingComponents": {
     "phone": "../../components/uni-phone/index",
