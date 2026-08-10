@@ -69,13 +69,13 @@ spring:
   # redis 配置
   redis:
     # 地址
-    host: 192.168.254.128
+    host: ${REDIS_HOST:192.168.254.128}
     # 端口，默认为6379
     port: 6379
     # 数据库索引
     database: 1
     # 密码
-    password: ***REMOVED***
+    password: ${REDIS_PASSWORD:}
     # 连接超时时间
     timeout: 10s
     lettuce:
@@ -135,37 +135,25 @@ xss:
 
 # 华为云IOT相关配置
 huaweicloud:
-  ak: ***REMOVED***
-  sk: ***REMOVED***
+  ak: ${HUAWEI_IOT_AK:}
+  sk: ${HUAWEI_IOT_SK:}
   #如果是上海一，请填写"cn-east-3"；如果是北京四，请填写"cn-north-4";
   regionId: cn-east-3
-  endpoint: ***REMOVED***
-  projectId: ***REMOVED***
+  endpoint: ${HUAWEI_IOT_ENDPOINT:}
+  projectId: ${HUAWEI_IOT_PROJECT_ID:}
   #amqp相关配置 第二天课程接收设备数据使用
-  host: ***REMOVED***
-  accessKey: ***REMOVED***
-  accessCode: ***REMOVED***
+  host: ${HUAWEI_IOT_HOST:}
+  accessKey: ${HUAWEI_IOT_ACCESS_KEY:}
+  accessCode: ${HUAWEI_IOT_ACCESS_CODE:}
   queueName: DefaultQueue   #默认无需改动
-#  huaweicloud:
-#    ak: ***REMOVED***
-#    sk: ***REMOVED***
-#    #如果是上海一，请填写"cn-east-3"；如果是北京四，请填写"cn-north-4";
-#    regionId: cn-east-3
-#    endpoint: ***REMOVED***
-#    projectId: ***REMOVED***
-#    #amqp相关配置 第二天课程接收设备数据使用
-#    host: ***REMOVED***
-#    accessKey: ***REMOVED***
-#    accessCode: ***REMOVED***
-#    queueName: DefaultQueue   #默认无需改动
 
 # 阿里云OSS相关配置
 aliyun:
   oss:
     endpoint: https://oss-cn-chengdu.aliyuncs.com
     bucketName: osszzyl1
-    access-key-id: ***REMOVED***
-    access-key-secret: ***REMOVED***
+    access-key-id: ${OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
     # AccessKey（以下二选一，推荐用环境变量）：
     # 方式一：在这里直接填写（不推荐，密钥会暴露）
     # access-key-id:
@@ -178,12 +166,12 @@ dept:
 # 微信小程序配置
 wechat:
   appId: wx73846546a822c0a6
-  appSecret: ***REMOVED***
+  appSecret: ${WX_APP_SECRET:}
 
 # DeepSeek 大模型配置
 deepseek:
-  # API Key（建议通过环境变量 DEEPSEEK_API_KEY 设置，优先级高于此处）
-  api-key: ***REMOVED***
+  # API Key：从环境变量 DEEPSEEK_KEY 读取（未配置时为空，Function Calling 自动跳过）
+  api-key: ${DEEPSEEK_KEY:}
   # API 地址
   api-url: https://api.deepseek.com/v1/chat/completions
   # 模型名称
@@ -203,7 +191,7 @@ alert:
 # Dify AI 大模型配置
 dify:
   # API Key（通过环境变量 DIFY_API_KEY 设置可覆盖此处）
-  api-key: ***REMOVED***
+  api-key: ${DIFY_API_KEY:}
   # API 地址（Dify 服务器地址）
   api-url: https://api.dify.ai/v1
   # 请求超时（毫秒）

@@ -40,7 +40,7 @@ public class DeepSeekInvoker {
         try {
             String apiKey = resolveApiKey();
             if (apiKey == null || apiKey.isEmpty()) {
-                log.error("DeepSeek API Key 未配置，请设置环境变量 DEEPSEEK_API_KEY 或 deepseek.api-key");
+                log.error("DeepSeek API Key 未配置，请设置环境变量 DEEPSEEK_KEY 或 deepseek.api-key");
                 return "{\"error\": \"API Key 未配置\"}";
             }
 
@@ -68,7 +68,7 @@ public class DeepSeekInvoker {
         if (key != null && !key.isEmpty()) {
             return key;
         }
-        return System.getenv("DEEPSEEK_API_KEY");
+        return System.getenv("DEEPSEEK_KEY");
     }
 
     /**

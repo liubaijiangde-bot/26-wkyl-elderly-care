@@ -78,7 +78,7 @@
                 <div class="message-avatar">
                   <svg-icon icon-class="ai" style="font-size: 18px" />
                 </div>
-                <div class="message-bubble loading-bubble"><span class="dot-pulse"></span></div>
+                <div class="message-bubble loading-bubble"><span v-if="thinking" class="thinking-text">{{ thinking }}</span><span v-else class="dot-pulse"></span></div>
               </div>
             </div>
           </div>
@@ -108,12 +108,13 @@
 import { ref, computed, nextTick } from 'vue'
 import { Delete, Minus, Close, Plus, List } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { sendChatMessage, createSession } from '@/api/ai/assistant'
+import { sendChatMessageStream, createSession } from '@/api/ai/assistant'
 import useUserStore from '@/store/modules/user'
 
 // ================== 状态 ==================
 const visible = ref(false)
 const loading = ref(false)
+const thinking = ref('')
 const inputText = ref('')
 const messages = ref([])
 const sessionId = ref('')
@@ -272,27 +273,57 @@ async function createNewSession() {
   try { const r = await createSession(); sessionId.value = r.data || '' } catch (_) { sessionId.value = '' }
 }
 
+let activeStream = null
+
 async function sendMessage() {
   const text = inputText.value.trim()
   if (!text || loading.value) return
   messages.value.push({ role: 'user', content: text })
-  inputText.value = ''; loading.value = true; scrollToBottom()
+  inputText.value = ''
+  loading.value = true
+  thinking.value = ''
+  scrollToBottom()
+  let assistantMsg = null
   try {
-    const res = await sendChatMessage({ sessionId: sessionId.value, message: text })
-    let reply = ''
-    if (typeof res.data === 'string') reply = res.data
-    else if (res.data && typeof res.data.reply === 'string') reply = res.data.reply
-    else if (typeof res === 'string') reply = res
-    messages.value.push({ role: 'assistant', content: reply || '抱歉，暂时无法回答该问题，请稍后再试。' })
+    activeStream = sendChatMessageStream(
+      { sessionId: sessionId.value, message: text },
+      {
+        // 增量文本：追加到当前气泡（打字机效果）
+        delta: (d) => {
+          if (!assistantMsg) {
+            assistantMsg = { role: 'assistant', content: '' }
+            messages.value.push(assistantMsg)
+          }
+          assistantMsg.content += d
+          scrollToBottom()
+        },
+        // 状态提示（工具查询等待期）
+        status: (s) => { thinking.value = s },
+        error: (msg) => {
+          if (!assistantMsg) {
+            assistantMsg = { role: 'assistant', content: msg || '抱歉，服务暂时不可用，请稍后再试。' }
+            messages.value.push(assistantMsg)
+          }
+        },
+        done: () => { loading.value = false; thinking.value = '' }
+      }
+    )
+    await activeStream.task
   } catch (_) {
-    messages.value.push({ role: 'assistant', content: '抱歉，服务暂时不可用，请稍后再试。' })
+    if (!assistantMsg) {
+      messages.value.push({ role: 'assistant', content: '抱歉，服务暂时不可用，请稍后再试。' })
+    }
   } finally {
-    loading.value = false; scrollToBottom()
+    activeStream = null
+    loading.value = false
+    thinking.value = ''
+    scrollToBottom()
     nextTick(() => saveCurrentConv())
   }
 }
 
 function clearMessages() {
+  if (activeStream) activeStream.abort() // 中断正在进行的流式请求
   messages.value = []; createNewSession(); saveCurrentConv()
   ElMessage.success('已清空对话')
 }
@@ -436,6 +467,7 @@ function scrollToBottom() {
   .message-bubble { max-width: 75%; padding: 10px 14px; font-size: 14px; line-height: 1.6; word-break: break-word; white-space: pre-wrap; }
 }
 .loading-bubble { display: flex; align-items: center; padding: 12px 18px !important; }
+.thinking-text { font-size: 13px; color: #909399; }
 .dot-pulse {
   display: inline-block; width: 8px; height: 8px; background: #409EFF; border-radius: 50%;
   animation: pulse 1.2s infinite; position: relative;

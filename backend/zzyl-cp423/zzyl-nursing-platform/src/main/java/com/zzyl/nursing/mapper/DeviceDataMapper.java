@@ -4,6 +4,10 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 import com.zzyl.nursing.domain.DeviceData;
+import com.zzyl.nursing.vo.DeviceTrendPoint;
+import org.apache.ibatis.annotations.Param;
+import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * 设备数据Mapper接口
@@ -61,4 +65,24 @@ public interface DeviceDataMapper extends BaseMapper<DeviceData>
      * @return 结果
      */
     public int deleteDeviceDataByIds(Integer[] ids);
+
+    /**
+     * AI健康分析：按时间范围查询设备时序数据（原生SQL解析 alarm_time，兼容ISO/标准格式）
+     *
+     * @param iotId 物联网设备ID
+     * @param start 开始时间
+     * @param end   结束时间
+     * @return 时序数据点列表
+     */
+    List<DeviceTrendPoint> selectDeviceTrend(@Param("iotId") String iotId,
+                                             @Param("start") LocalDateTime start,
+                                             @Param("end") LocalDateTime end);
+
+    /**
+     * AI健康分析：查询设备具备的功能标识及最近上报时间
+     *
+     * @param iotId 物联网设备ID
+     * @return functionId -> lastTime 列表
+     */
+    List<Map<String, Object>> selectDeviceFunctions(@Param("iotId") String iotId);
 }

@@ -12,6 +12,7 @@
       <el-form-item>
         <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
         <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+        <el-button type="warning" plain icon="MagicStick" @click="handleAiAnalyze">AI 智能分析</el-button>
       </el-form-item>
     </el-form>
     <!-- tab导航 -->
@@ -78,6 +79,8 @@
     <!-- 处理结果弹窗 -->
     <DialogFrom ref="formRef" :visible="visible" @handle-close="handleClose" @handle-sub="handleSub">
     </DialogFrom>
+    <!-- AI智能分析弹窗 -->
+    <AiAnalyzeDialog ref="aiDialogRef" :page-unhandled-ids="pageUnhandledIds" @refresh="getList"></AiAnalyzeDialog>
     <!-- end -->
   </div>
 </template>
@@ -88,6 +91,7 @@ import { getStartTime, getEndTime } from '@/utils/date'
 // 组件
 import SwitchBar from '@/components/switchBar/switchBar.vue';
 import DialogFrom from './components/DialogFrom.vue';
+import AiAnalyzeDialog from './components/AiAnalyzeDialog.vue';
 import { tabStatusData } from '@/utils/commonData';
 const { proxy } = getCurrentInstance();
 
@@ -200,4 +204,13 @@ const handleClose = () => {
   visible.value = false;
 };
 getList();
+
+// 本页未处理报警ID（供AI分析使用）
+const pageUnhandledIds = computed(() =>
+  alertDataList.value.filter((item) => item.status === 0).map((item) => item.id)
+);
+// 打开AI智能分析弹窗
+const handleAiAnalyze = () => {
+  aiDialogRef.value.open();
+};
 </script>

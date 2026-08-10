@@ -17,7 +17,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="physicalLocationType"    column="physical_location_type"    />
         <result property="deviceDescription"    column="device_description"    />
         <result property="dataValue"    column="data_value"    />
-        <result property="alarmTime"    column="alarm_time"    />
+        <result property="alarmTime"    column="alarm_time"    typeHandler="com.zzyl.common.handler.FlexibleLocalDateTimeTypeHandler"/>
         <result property="createTime"    column="create_time"    />
     </resultMap>
 
@@ -112,4 +112,35 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <!-- AI健康分析：按时间范围查询设备时序数据（兼容 alarm_time 的 ISO/标准字符串格式） -->
+    <select id="selectDeviceTrend" resultType="com.zzyl.nursing.vo.DeviceTrendPoint">
+        SELECT function_id AS functionId,
+               data_value  AS dataValue,
+               STR_TO_DATE(LEFT(REPLACE(alarm_time, 'T', ' '), 19), '%Y-%m-%d %H:%i:%s') AS alarmTime
+        FROM device_data
+        WHERE iot_id = #{iotId}
+          AND alarm_time IS NOT NULL
+          AND alarm_time != ''
+          AND STR_TO_DATE(LEFT(REPLACE(alarm_time, 'T', ' '), 19), '%Y-%m-%d %H:%i:%s') IS NOT NULL
+          AND STR_TO_DATE(LEFT(REPLACE(alarm_time, 'T', ' '), 19), '%Y-%m-%d %H:%i:%s') BETWEEN #{start} AND #{end}
+        ORDER BY alarmTime ASC
+    </select>
+
+    <!-- AI健康分析：查询设备具备哪些功能标识（含最近上报时间） -->
+    <select id="selectDeviceFunctions" resultType="java.util.Map">
+        SELECT t.function_id AS functionId,
+               MAX(t.ts)      AS lastTime
+        FROM (
+            SELECT function_id,
+                   STR_TO_DATE(LEFT(REPLACE(alarm_time, 'T', ' '), 19), '%Y-%m-%d %H:%i:%s') AS ts
+            FROM device_data
+            WHERE iot_id = #{iotId}
+              AND function_id IS NOT NULL
+              AND function_id != ''
+        ) t
+        WHERE t.ts IS NOT NULL
+        GROUP BY t.function_id
+        ORDER BY t.functionId
+    </select>
 </mapper>

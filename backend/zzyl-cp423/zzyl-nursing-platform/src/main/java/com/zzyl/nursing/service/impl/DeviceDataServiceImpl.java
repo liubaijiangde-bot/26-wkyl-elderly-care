@@ -36,6 +36,7 @@ import com.zzyl.nursing.mapper.DeviceDataMapper;
 import com.zzyl.nursing.domain.DeviceData;
 import com.zzyl.nursing.service.IDeviceDataService;
 import com.zzyl.nursing.vo.SmartDeviceDataVo;
+import com.zzyl.nursing.vo.DeviceTrendPoint;
 import com.zzyl.nursing.vo.TimeDataVo;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
@@ -467,5 +468,26 @@ public class DeviceDataServiceImpl extends ServiceImpl<DeviceDataMapper, DeviceD
         }
 
         return result;
+    }
+    /**
+     * AI健康分析：按时间范围查询设备时序数据（原生SQL解析 alarm_time）
+     */
+    @Override
+    public List<DeviceTrendPoint> selectDeviceTrend(String iotId, LocalDateTime start, LocalDateTime end) {
+        if (StringUtils.isEmpty(iotId) || start == null || end == null) {
+            return new ArrayList<>();
+        }
+        return deviceDataMapper.selectDeviceTrend(iotId, start, end);
+    }
+
+    /**
+     * AI健康分析：查询设备具备的功能标识及最近上报时间
+     */
+    @Override
+    public List<Map<String, Object>> selectDeviceFunctions(String iotId) {
+        if (StringUtils.isEmpty(iotId)) {
+            return new ArrayList<>();
+        }
+        return deviceDataMapper.selectDeviceFunctions(iotId);
     }
 }

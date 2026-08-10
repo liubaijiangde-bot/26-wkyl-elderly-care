@@ -71,6 +71,21 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/aiHealthReport',
+    component: Layout,
+    redirect: '/aiHealthReport/index',
+    meta: { title: 'AI健康周报', icon: 'chart' },
+    children: [
+      {
+        path: 'index',
+        component: () => import('@/views/nursing/aiHealthReport/index'),
+        name: 'AiHealthReport',
+        meta: { title: 'AI健康周报', icon: 'chart' }
+      }
+    ]
+  },
+
+  {
     path: '/user',
     component: Layout,
     hidden: true,

@@ -20,4 +20,13 @@ public interface AiAssistantService {
      * @return 会话ID
      */
     String createSession();
+
+    /**
+     * 流式对话：通过回调逐段推送 AI 回复（SSE 打字机效果）
+     *
+     * @param sessionId 会话ID
+     * @param message   用户消息
+     * @param callback  流式回调
+     */
+    void chatStream(String sessionId, String message, AiStreamCallback callback);
 }

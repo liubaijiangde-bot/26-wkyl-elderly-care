@@ -61,4 +61,19 @@ public class CacheConstants
      * 报警规则沉默期 前缀
      */
     public static final String ALERT_SILENT_PREFIX = "iot:alert_silent:";
+
+    /**
+     * AI助手：Dify 会话ID（sessionId -> conversationId）
+     */
+    public static final String AI_ASSISTANT_DIFY_CONV = "ai:assistant:dify_conv:";
+
+    /**
+     * AI助手：Function Calling 会话消息历史（sessionId -> List<JSON>）
+     */
+    public static final String AI_ASSISTANT_MESSAGE_HISTORY = "ai:assistant:messages:";
+
+    /**
+     * AI健康分析：健康周报缓存（iotId:weekStart -> JSON）
+     */
+    public static final String AI_HEALTH_WEEKLY_REPORT = "ai:health:weekly_report:";
 }

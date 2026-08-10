@@ -7,7 +7,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.zzyl.common.annotation.Excel;
+import com.zzyl.common.handler.FlexibleLocalDateTimeTypeHandler;
 import com.zzyl.common.core.domain.BaseEntity;
 
 import java.time.LocalDateTime;
@@ -86,10 +88,11 @@ public class DeviceData extends BaseEntity
     @ApiModelProperty("数据值")
     private String dataValue;
 
-    // 数据上报时间
+    // 数据上报时间（数据库为 VARCHAR，兼容 ISO/标准格式，使用自定义类型处理器）
     @Excel(name = "数据上报时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty("数据上报时间")
+    @TableField(typeHandler = FlexibleLocalDateTimeTypeHandler.class)
     private LocalDateTime alarmTime;
 
 }

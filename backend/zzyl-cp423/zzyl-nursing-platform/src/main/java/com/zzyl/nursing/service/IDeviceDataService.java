@@ -10,6 +10,8 @@ import com.zzyl.nursing.dto.DeviceDataPageReqDto;
 import com.zzyl.nursing.dto.IotMsgNotifyData;
 import com.zzyl.nursing.vo.SmartDeviceDataVo;
 import com.zzyl.nursing.vo.TimeDataVo;
+import com.zzyl.nursing.vo.DeviceTrendPoint;
+import java.time.LocalDateTime;
 
 /**
  * 设备数据Service接口
@@ -108,4 +110,22 @@ public interface IDeviceDataService extends IService<DeviceData> {
      * @return 每天平均值列表
      */
     List<TimeDataVo> queryDeviceDataListByWeek(String iotId, String functionId, String queryDate);
+
+    /**
+     * AI健康分析：按时间范围查询设备时序数据（原生SQL解析 alarm_time，兼容ISO/标准格式）
+     *
+     * @param iotId 物联网设备ID
+     * @param start 开始时间
+     * @param end   结束时间
+     * @return 时序数据点列表
+     */
+    List<DeviceTrendPoint> selectDeviceTrend(String iotId, LocalDateTime start, LocalDateTime end);
+
+    /**
+     * AI健康分析：查询设备具备的功能标识及最近上报时间
+     *
+     * @param iotId 物联网设备ID
+     * @return functionId -> lastTime 列表
+     */
+    List<Map<String, Object>> selectDeviceFunctions(String iotId);
 }

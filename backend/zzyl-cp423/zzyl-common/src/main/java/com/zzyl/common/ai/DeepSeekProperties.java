@@ -18,7 +18,7 @@ public class DeepSeekProperties {
     /** API 地址 */
     private String apiUrl = "https://api.deepseek.com/v1/chat/completions";
 
-    /** API Key（可从环境变量 DEEPSEEK_API_KEY 获取） */
+    /** API Key（可从环境变量 DEEPSEEK_KEY 获取） */
     private String apiKey;
 
     /** 模型名称 */

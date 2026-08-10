@@ -2,34 +2,38 @@ package com.zzyl.nursing.service.ai;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.zzyl.common.constant.CacheConstants;
 import com.zzyl.nursing.config.DifyProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.io.BufferedReader;
 import java.io.OutputStream;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
 import java.util.Scanner;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /**
  * AI助手服务实现
  * <p>
- * 两层问答架构：
- * ┌─────────────────────────────────────────────────┐
- * │ Layer 1: Dify API（知识库问答 + Agent 工具调用）  │
- * │ Layer 2: 本地数据查询（老人信息/健康信息）          │
- * └─────────────────────────────────────────────────┘
+ * 三层问答架构（逐层降级，保证任何情况下都有可用回答）：
+ * ┌───────────────────────────────────────────────────────┐
+ * │ Layer 1: Dify API（知识库问答 + Agent 工具调用）         │
+ * │ Layer 2: DeepSeek Function Calling（本地数据查询）       │
+ * │ Layer 3: 关键词规则匹配（最终兜底）                       │
+ * └───────────────────────────────────────────────────────┘
  * <p>
- * 需求覆盖：
- * - 1.2.1 内部知识问答 → Dify Agent 应用智能回答
- * - 1.2.2 查看养老院数据 → AiDataService 本地查询降级
+ * 流式输出：Dify / DeepSeek 的 SSE 增量通过回调透传给前端（打字机效果）。
+ * 会话管理：Dify conversationId 与 Function Calling 消息历史均存 Redis，
+ * 服务无状态化，支持多实例水平扩展、重启不丢失。
  * <p>
  * 安全设计：API Key 仅在后端配置，前端零感知。
  *
@@ -41,14 +45,20 @@ public class AiAssistantServiceImpl implements AiAssistantService {
 
     private static final Logger log = LoggerFactory.getLogger(AiAssistantServiceImpl.class);
 
+    /** Dify conversationId 过期时间（小时） */
+    private static final long DIFY_CONV_EXPIRE_HOURS = 24;
+
     @Autowired(required = false)
     private DifyProperties difyProperties;
 
     @Autowired
     private AiDataService aiDataService;
 
-    /** 会话存储: sessionId -> Dify conversationId */
-    private final Map<String, String> difyConversationMap = new ConcurrentHashMap<>();
+    @Autowired(required = false)
+    private DeepSeekFunctionCallService deepSeekFunctionCallService;
+
+    @Autowired(required = false)
+    private RedisTemplate<String, String> redisTemplate;
 
     @Override
     public String chat(String sessionId, String message) {
@@ -62,33 +72,81 @@ public class AiAssistantServiceImpl implements AiAssistantService {
         // =========================================================
         // Layer 1: Dify API（知识库问答 + Agent 工具调用）
         // =========================================================
-        String difyReply = callDifyApiSafely(sessionId, msg);
+        String difyReply = streamDifySafely(sessionId, msg, null);
         if (difyReply != null && !difyReply.isEmpty()) {
             log.info("Dify返回回复 [sessionId={}, len={}]", sessionId, difyReply.length());
             return difyReply;
         }
 
         // =========================================================
-        // Layer 2: 本地数据查询降级
+        // Layer 2: DeepSeek Function Calling（本地数据查询）
         // =========================================================
-        log.info("Dify API 不可用或未配置，使用本地数据查询降级 [sessionId={}]", sessionId);
+        String fcReply = callFunctionCallingSafely(sessionId, msg);
+        if (fcReply != null && !fcReply.isEmpty()) {
+            log.info("Function Calling 返回回复 [sessionId={}, len={}]", sessionId, fcReply.length());
+            return fcReply;
+        }
+
+        // =========================================================
+        // Layer 3: 关键词规则匹配（最终兜底）
+        // =========================================================
+        log.info("Dify 与 Function Calling 均不可用，使用关键词规则兜底 [sessionId={}]", sessionId);
         return localDataQuery(msg);
+    }
+
+    /**
+     * 流式对话：逐层尝试，把增量透传给回调
+     */
+    @Override
+    public void chatStream(String sessionId, String message, AiStreamCallback callback) {
+        if (message == null || message.trim().isEmpty()) {
+            callback.onDelta("您好！我是万科养老助手，请问有什么可以帮助您的？");
+            callback.onDone();
+            return;
+        }
+
+        log.info("AI助手流式对话 [sessionId={}]: {}", sessionId, message);
+        String msg = message.trim();
+
+        // Layer 1: Dify（透传 SSE）
+        String difyReply = streamDifySafely(sessionId, msg, callback);
+        if (difyReply != null && !difyReply.isEmpty()) {
+            log.info("Dify 流式回复完成 [sessionId={}, len={}]", sessionId, difyReply.length());
+            callback.onDone();
+            return;
+        }
+
+        // Layer 2: DeepSeek Function Calling（流式）
+        if (deepSeekFunctionCallService != null
+                && deepSeekFunctionCallService.chatStream(sessionId, msg, callback)) {
+            log.info("Function Calling 流式回复完成 [sessionId={}]", sessionId);
+            callback.onDone();
+            return;
+        }
+
+        // Layer 3: 关键词规则匹配兜底（一次性返回）
+        log.info("Dify 与 Function Calling 均不可用，使用关键词规则兜底 [sessionId={}]", sessionId);
+        callback.onDelta(localDataQuery(msg));
+        callback.onDone();
     }
 
     @Override
     public String createSession() {
         String sessionId = UUID.randomUUID().toString().replace("-", "");
-        difyConversationMap.put(sessionId, "");
+        clearDifyConvId(sessionId);
+        if (deepSeekFunctionCallService != null) {
+            deepSeekFunctionCallService.clearSession(sessionId);
+        }
         log.info("创建AI助手新会话: {}", sessionId);
         return sessionId;
     }
 
-    // ==================== Dify API 调用 ====================
+    // ==================== Dify 流式调用 ====================
 
     /**
-     * 安全调用 Dify API（捕获所有异常，不中断流程）
+     * 安全调用 Dify（捕获所有异常，不中断流程）
      */
-    private String callDifyApiSafely(String sessionId, String message) {
+    private String streamDifySafely(String sessionId, String query, AiStreamCallback callback) {
         if (difyProperties == null) {
             log.warn("DifyProperties Bean 未初始化，跳过 Dify 调用");
             return null;
@@ -100,7 +158,7 @@ public class AiAssistantServiceImpl implements AiAssistantService {
             return null;
         }
         try {
-            return callDifyApi(sessionId, message);
+            return streamDify(sessionId, query, callback);
         } catch (Exception e) {
             log.error("Dify API 调用失败: {}", e.getMessage(), e);
             return null;
@@ -108,24 +166,23 @@ public class AiAssistantServiceImpl implements AiAssistantService {
     }
 
     /**
-     * 调用 Dify Chat Messages API（流式模式 → 后端拼接为完整回复）
+     * 调用 Dify Chat Messages API（流式模式，增量透传）
      * <p>
-     * Agent Chat App 仅支持 streaming 模式。
-     * 后端读取 SSE 流，拼接 agent_message 事件的 answer 字段后返回。
-     * <p>
-     * POST /v1/chat-messages
-     * Authorization: Bearer {api-key}
+     * - Agent Chat App：agent_message 事件，answer 为增量片段
+     * - 普通 Chat App：message 事件，answer 为累计完整文本（只发增量部分）
+     * - message_end 事件：携带 conversation_id，存 Redis 支持多轮上下文
+     *
+     * @return 完整回答（未产生内容时返回 null）
      */
-    private String callDifyApi(String sessionId, String query) throws Exception {
+    private String streamDify(String sessionId, String query, AiStreamCallback callback) throws Exception {
         String apiUrl = difyProperties.getApiUrl();
         String apiKey = difyProperties.getApiKey();
         int timeout = difyProperties.getTimeout();
 
         String urlStr = apiUrl.replaceAll("/+$", "") + "/chat-messages";
-        String conversationId = difyConversationMap.getOrDefault(sessionId, "");
+        String conversationId = loadDifyConvId(sessionId);
         String user = sessionId.length() > 20 ? sessionId.substring(0, 20) : sessionId;
 
-        // 构建请求体
         JSONObject body = new JSONObject();
         body.put("inputs", new JSONObject());
         body.put("query", query);
@@ -136,7 +193,6 @@ public class AiAssistantServiceImpl implements AiAssistantService {
 
         log.info("Dify 请求: POST {} | query={} | convId={}", urlStr, query, conversationId);
 
-        // 发送 HTTP POST
         URL url = URI.create(urlStr).toURL();
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("POST");
@@ -152,8 +208,6 @@ public class AiAssistantServiceImpl implements AiAssistantService {
         }
 
         int responseCode = conn.getResponseCode();
-
-        // 非 200 读错误流
         if (responseCode != 200) {
             String errorBody;
             try (Scanner scanner = new Scanner(conn.getErrorStream(), StandardCharsets.UTF_8.name())) {
@@ -161,7 +215,6 @@ public class AiAssistantServiceImpl implements AiAssistantService {
                 errorBody = scanner.hasNext() ? scanner.next() : "";
             }
             log.error("Dify API HTTP {}: {}", responseCode, errorBody);
-            // 解析错误 JSON 给出友好信息
             try {
                 JSONObject errJson = JSON.parseObject(errorBody);
                 String errMsg = errJson.getString("message");
@@ -175,68 +228,139 @@ public class AiAssistantServiceImpl implements AiAssistantService {
             return null;
         }
 
-        // ----- 读取 SSE 流，拼接 answer -----
-        StringBuilder fullAnswer = new StringBuilder();
+        // ----- 读取 SSE 流，增量透传 -----
+        StringBuilder accumulated = new StringBuilder();
         String newConvId = null;
 
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(
-                new java.io.InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                if (line.startsWith("data: ")) {
-                    String jsonStr = line.substring(6).trim();
-                    if (jsonStr.isEmpty()) continue;
+                if (!line.startsWith("data: ")) {
+                    continue;
+                }
+                String jsonStr = line.substring(6).trim();
+                if (jsonStr.isEmpty()) {
+                    continue;
+                }
+                try {
+                    JSONObject event = JSON.parseObject(jsonStr);
+                    String eventType = event.getString("event");
 
-                    try {
-                        JSONObject event = JSON.parseObject(jsonStr);
-                        String eventType = event.getString("event");
-
-                        // Agent Chat App → agent_message | 普通 Chat → message
-                        if ("message".equals(eventType) || "agent_message".equals(eventType)) {
-                            String answerPart = event.getString("answer");
-                            if (answerPart != null) {
-                                fullAnswer.append(answerPart);
+                    if ("agent_message".equals(eventType)) {
+                        // Agent 模式：answer 为增量片段
+                        String answerPart = event.getString("answer");
+                        if (answerPart != null && !answerPart.isEmpty()) {
+                            accumulated.append(answerPart);
+                            if (callback != null) {
+                                callback.onDelta(answerPart);
                             }
-                            String cid = event.getString("conversation_id");
-                            if (cid != null && !cid.isEmpty()) {
-                                newConvId = cid;
-                            }
-                        } else if ("message_end".equals(eventType)) {
-                            String cid = event.getString("conversation_id");
-                            if (cid != null && !cid.isEmpty()) {
-                                newConvId = cid;
-                            }
-                            break;
-                        } else if ("error".equals(eventType)) {
-                            String errMsg = event.getString("message");
-                            log.error("Dify 流错误: {}", errMsg);
-                            throw new RuntimeException("Dify 流错误: " + errMsg);
                         }
-                        // "ping", "agent_thought" → 忽略
-                    } catch (RuntimeException e) {
-                        throw e;
-                    } catch (Exception e) {
-                        log.warn("SSE 解析失败: {}", line, e);
+                    } else if ("message".equals(eventType)) {
+                        // 普通模式：answer 为累计完整文本，只透传增量
+                        String answer = event.getString("answer");
+                        if (answer != null && !answer.isEmpty()) {
+                            String delta = accumulated.length() == 0 || !answer.startsWith(accumulated.toString())
+                                    ? answer
+                                    : answer.substring(accumulated.length());
+                            accumulated.setLength(0);
+                            accumulated.append(answer);
+                            if (callback != null && !delta.isEmpty()) {
+                                callback.onDelta(delta);
+                            }
+                        }
+                    } else if ("message_end".equals(eventType)) {
+                        String cid = event.getString("conversation_id");
+                        if (cid != null && !cid.isEmpty()) {
+                            newConvId = cid;
+                        }
+                        break;
+                    } else if ("error".equals(eventType)) {
+                        String errMsg = event.getString("message");
+                        log.error("Dify 流错误: {}", errMsg);
+                        throw new RuntimeException("Dify 流错误: " + errMsg);
                     }
+                    // "ping", "agent_thought" 等事件忽略
+                } catch (RuntimeException e) {
+                    throw e;
+                } catch (Exception e) {
+                    log.warn("SSE 解析失败: {}", line, e);
                 }
             }
         }
 
         if (newConvId != null && !newConvId.isEmpty()) {
-            difyConversationMap.put(sessionId, newConvId);
+            saveDifyConvId(sessionId, newConvId);
         }
 
-        String answer = fullAnswer.toString();
+        String answer = accumulated.toString();
         log.info("Dify 回复完成 [len={}, convId={}]", answer.length(), newConvId);
         return answer.isEmpty() ? null : answer;
+    }
+
+    // ==================== Dify conversationId 存 Redis ====================
+
+    private String difyConvKey(String sessionId) {
+        return CacheConstants.AI_ASSISTANT_DIFY_CONV + sessionId;
+    }
+
+    private String loadDifyConvId(String sessionId) {
+        try {
+            if (redisTemplate == null) {
+                return "";
+            }
+            String convId = redisTemplate.opsForValue().get(difyConvKey(sessionId));
+            return convId == null ? "" : convId;
+        } catch (Exception e) {
+            log.warn("读取 Dify 会话ID失败 [sessionId={}]", sessionId, e);
+            return "";
+        }
+    }
+
+    private void saveDifyConvId(String sessionId, String convId) {
+        try {
+            if (redisTemplate != null) {
+                redisTemplate.opsForValue().set(difyConvKey(sessionId), convId, DIFY_CONV_EXPIRE_HOURS, TimeUnit.HOURS);
+            }
+        } catch (Exception e) {
+            log.warn("保存 Dify 会话ID失败 [sessionId={}]", sessionId, e);
+        }
+    }
+
+    private void clearDifyConvId(String sessionId) {
+        try {
+            if (redisTemplate != null) {
+                redisTemplate.delete(difyConvKey(sessionId));
+            }
+        } catch (Exception e) {
+            log.warn("清除 Dify 会话ID失败 [sessionId={}]", sessionId, e);
+        }
+    }
+
+    // ==================== Function Calling 调用 ====================
+
+    /**
+     * 安全调用 DeepSeek Function Calling（捕获所有异常，不中断流程）
+     */
+    private String callFunctionCallingSafely(String sessionId, String message) {
+        if (deepSeekFunctionCallService == null) {
+            log.warn("DeepSeekFunctionCallService Bean 未初始化，跳过 Function Calling");
+            return null;
+        }
+        try {
+            return deepSeekFunctionCallService.chat(sessionId, message);
+        } catch (Exception e) {
+            log.error("Function Calling 调用失败: {}", e.getMessage(), e);
+            return null;
+        }
     }
 
     // ==================== 本地数据查询降级 ====================
 
     /**
-     * 本地数据查询降级方案
+     * 关键词规则匹配兜底方案
      * <p>
-     * 当 Dify API 不可用时，通过关键词匹配意图查询数据库。
+     * 当 Dify 与 Function Calling 均不可用时，通过关键词匹配意图查询数据库，作为最终兜底。
      */
     private String localDataQuery(String message) {
         String msg = message.toLowerCase();
@@ -260,7 +384,7 @@ public class AiAssistantServiceImpl implements AiAssistantService {
         // 老人基本信息
         if (containsAny(msg, "老人信息", "基本信息", "查老人", "老人情况", "老人资料", "老人名单")) {
             String name = extractName(message);
-            return aiDataService.queryElderBasicInfo(name);
+            return aiDataService.queryElderBasicInfo(name, null);
         }
 
         // 健康信息
