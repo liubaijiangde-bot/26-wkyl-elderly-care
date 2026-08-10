@@ -21,23 +21,23 @@
 ## 项目结构
 
 ```
-26-zhongzhou-elderly-care/
-├── backend/zzyl-cp423/               # 后端 Maven 多模块项目
-│   ├── zzyl-admin/                  # 启动入口 (Spring Boot)
-│   ├── zzyl-common/                 # 通用工具、BaseEntity、SecurityUtils
-│   ├── zzyl-framework/              # 安全配置、MyBatis/MyBatis-Plus 配置
-│   ├── zzyl-system/                 # 系统管理（用户、角色、菜单、字典）
-│   ├── zzyl-quartz/                 # 定时任务
-│   ├── zzyl-generator/              # 代码生成器（Velocity 模板已改造）
-│   ├── zzyl-oss/                     # 阿里云 OSS 对象存储
-│   ├── zzyl-ui/                       # Vue2 管理端（旧版 RuoYi UI）
-│   └── zzyl-nursing-platform/       # 护理业务模块 ★
-│       └── src/main/java/com/zzyl/nursing/
+26-wkyl-elderly-care/
+├── backend/wkyl-cp423/               # 后端 Maven 多模块项目
+│   ├── wkyl-admin/                  # 启动入口 (Spring Boot)
+│   ├── wkyl-common/                 # 通用工具、BaseEntity、SecurityUtils
+│   ├── wkyl-framework/              # 安全配置、MyBatis/MyBatis-Plus 配置
+│   ├── wkyl-system/                 # 系统管理（用户、角色、菜单、字典）
+│   ├── wkyl-quartz/                 # 定时任务
+│   ├── wkyl-generator/              # 代码生成器（Velocity 模板已改造）
+│   ├── wkyl-oss/                     # 阿里云 OSS 对象存储
+│   ├── wkyl-ui/                       # Vue2 管理端（旧版 RuoYi UI）
+│   └── wkyl-nursing-platform/       # 护理业务模块 ★
+│       └── src/main/java/com/wkyl/nursing/
 │           ├── controller/          # NursingProjectController
 │           ├── domain/              # NursingProject (MyBatis-Plus 实体)
 │           ├── mapper/              # NursingProjectMapper
 │           └── service/             # INursingProjectService + impl
-├── frontend/zzyl-vue3-cp423/         # Vue3 管理端（若依 Vue3 改造）
+├── frontend/wkyl-vue3-cp423/         # Vue3 管理端（若依 Vue3 改造）
 │   └── src/
 │       ├── api/nursing/             # 护理模块 API (project.js)
 │       └── views/nursing/project/   # 护理项目页面 (index.vue)
@@ -57,7 +57,7 @@
 ### 1. 后端
 
 ```bash
-cd backend/zzyl-cp423
+cd backend/wkyl-cp423
 
 # IDEA 方式（推荐）：
 # 右键 → Maven → Reload All Maven Projects
@@ -65,7 +65,7 @@ cd backend/zzyl-cp423
 
 # 命令行方式：
 mvn install -DskipTests
-mvn -pl zzyl-admin spring-boot:run
+mvn -pl wkyl-admin spring-boot:run
 ```
 
 后端默认运行在 `http://localhost:8080`
@@ -73,7 +73,7 @@ mvn -pl zzyl-admin spring-boot:run
 ### 2. 前端
 
 ```bash
-cd frontend/zzyl-vue3-cp423
+cd frontend/wkyl-vue3-cp423
 npm install
 npm run dev
 ```
@@ -86,7 +86,7 @@ npm run dev
 ### 4. 微信小程序
 
 ```bash
-1.后端配置 backend/zzyl-cp423/zzyl-admin/src/main/resources/application.yml：
+1.后端配置 backend/wkyl-cp423/wkyl-admin/src/main/resources/application.yml：
   wechat.appId 默认为 wx73846546a822c0a6（如使用自己的小程序请替换）；
   wechat.appSecret 不落盘，通过环境变量 WX_APP_SECRET 注入。
 
@@ -96,7 +96,7 @@ npm run dev
 
 ## 代码生成器改造
 
-已对 `zzyl-generator` 模块的 Velocity 模板进行以下改造：
+已对 `wkyl-generator` 模块的 Velocity 模板进行以下改造：
 
 | 改造项 | 说明 |
 |--------|------|
