@@ -171,22 +171,10 @@ CREATE TABLE nursing_project (
 - `FlexibleLocalDateTimeTypeHandler`：兼容 `device_data.alarm_time` 的 ISO（`2024-07-14T08:00:00`）与标准格式，修复 `SQLDataException`
 - 时序查询使用原生 SQL `STR_TO_DATE` 解析字符串时间，不依赖实体类型映射
 - API Key 全部走环境变量 `DEEPSEEK_KEY`，不落盘
-## 已知修复项
-
-| 问题 | 修复 |
-|------|------|
-| `maven-compiler-plugin:4.0.0` 不存在 | 改为 `3.13.0` |
-| `DataSourceAutoConfiguration` 被排除 | 移除 `exclude` |
-| `SqlSessionFactoryBean` 不兼容 MyBatis-Plus | 改用 `MybatisSqlSessionFactoryBean` |
-| 审计字段未自动填充 | Controller 手动设置 `createBy/createTime/updateBy/updateTime` |
-| JS Long 精度丢失 | 主键 `@JsonFormat(Shape.STRING)` 序列化为字符串 |
-| 前端 form 未定义导致页面崩溃 | 改用简单 `ref()` 替代 `toRefs` |
-| device_data.alarm_time 为 VARCHAR 存 ISO 字符串，实体 LocalDateTime 读取报 SQLDataException | 新增 FlexibleLocalDateTimeTypeHandler 兼容两种格式 + 原生 SQL STR_TO_DATE 兜底 |
-| 字典下拉不显示 | 改用 `useDict` 直接导入 + 设置 200px 宽度 |
 
 ## 注意事项
 
-- 推送 Git 时**不要提交真实密钥与服务器 IP**：数据库/Redis 连接、微信 `WX_APP_SECRET`、阿里云 OSS `OSS_ACCESS_KEY_ID/SECRET`、华为云 IoT `HUAWEI_IOT_*`、Dify `DIFY_API_KEY`、DeepSeek `DEEPSEEK_KEY` 均已改为环境变量注入（`${VAR:默认值}` 形式），上传前请确认配置文件中无真实凭据
+- 数据库/Redis 连接、微信 `WX_APP_SECRET`、阿里云 OSS `OSS_ACCESS_KEY_ID/SECRET`、华为云 IoT `HUAWEI_IOT_*`、Dify `DIFY_API_KEY`、DeepSeek `DEEPSEEK_KEY` 均已改为环境变量注入（`${VAR:默认值}` 形式）
 - 微信小程序 appid 请替换为自己的（`frontend/mp-weixin/project.config.json`）
 - IDEA 点击 Run 前先确保 Maven 已编译（否则 `target/classes` 可能缺少配置文件）
 - `devtools.restart.enabled` 已设为 `false`（避免与 MyBatis-Plus 类加载器冲突）
