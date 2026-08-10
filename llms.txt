@@ -1,0 +1,25 @@
+# 万科养老管理系统（Vanke Elderly Care）
+
+> 面向 AI 助手的精简项目说明。完整文档见 README.md。
+
+## 项目概览
+- 基于若依 RuoYi-Vue 3.8.8 二次开发的养老机构业务管理平台，前后端分离。
+- 后端：Spring Boot 2.5.15 / JDK 11 / MyBatis-Plus 3.5.2 / MySQL 8 / Redis / Druid / Springfox Swagger 3.0。
+- 前端：Vue 3.4 + Vite 5.3 + Element Plus 2.7 + Pinia + ECharts（端口 81）；另有微信小程序（UniApp 编译产物）。
+- 业务：机构管理（楼层/房间/床位）、老人档案、入住/合同、护理（等级/计划/项目/任务/排班）、健康评估、华为云 IoT 设备与报警、会员/家属小程序端。
+- AI：DeepSeek Function Calling（query_elder_info 等工具）+ Dify 知识问答，SSE 流式；AI 报警分析/护理日报、AI 健康周报。
+- 默认账号：admin/admin123（后端 :8080，前端 :81）。
+- 许可证：MIT（若依）。
+
+## 关键文件
+- README.md：完整安装、启动、使用说明
+- backend/wkyl-cp423/：后端 Maven 多模块（wkyl-admin 启动入口，wkyl-nursing-platform 为护理业务模块）
+- backend/wkyl-cp423/wkyl-admin/src/main/resources/application.yml：微信/DeepSeek/Dify/OSS/IoT 配置（密钥走环境变量）
+- backend/wkyl-cp423/wkyl-admin/src/main/resources/application-druid.yml：数据源（库名 liu，密码 DB_PASSWORD）
+- frontend/wkyl-vue3-cp423/：Vue3 管理端（npm run dev → :81，代理 /dev-api → :8080）
+- frontend/mp-weixin/：微信小程序编译产物（utils/env.js 中 baseUrl = http://localhost:8080/member）
+
+## 运行要点
+- 仓库未含建库 SQL：需准备 MySQL 库（库名 liu）与若依官方基础脚本，业务表由代码生成器生成。
+- 密钥一律走环境变量（DB_PASSWORD、REDIS_*、WX_APP_SECRET、OSS_*、HUAWEI_IOT_*、DIFY_API_KEY、DEEPSEEK_KEY）。
+- 小程序为 UniApp 编译产物，源码不在本仓库。
