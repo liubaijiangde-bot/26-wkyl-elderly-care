@@ -67,6 +67,17 @@
             <artifactId>huaweicloud-sdk-iotda</artifactId>
             <version>3.1.80</version>
         </dependency>
+        <!-- Netty 网络编程（IoT TCP 设备接入网关：粘包拆包/心跳/长连接） -->
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-all</artifactId>
+        </dependency>
+        <!-- Eclipse Paho MQTT 客户端（MQTT 协议设备接入） -->
+        <dependency>
+            <groupId>org.eclipse.paho</groupId>
+            <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
+            <version>1.2.5</version>
+        </dependency>
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>

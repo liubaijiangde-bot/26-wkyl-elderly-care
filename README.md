@@ -277,6 +277,62 @@ npm run dev
 - 时序查询使用原生 SQL `STR_TO_DATE` 解析字符串时间，不依赖实体类型映射；
 - API Key 全部走环境变量（`DEEPSEEK_KEY` / `DIFY_API_KEY`），不落盘。
 
+## IoT 本地接入网关（Netty TCP + MQTT）
+
+在既有「华为云 IoT（AMQP）云端接入」之外，新增一套**本地 IoT 设备接入网关**（`com.wkyl.nursing.iot`），同时支持 **Netty TCP 长连接**与 **MQTT** 两种设备接入方式，为智能床垫/手表等设备提供不依赖云平台的本地直连通道。
+
+### 核心能力
+
+- **Netty TCP 网关**：4 字节大端长度头 + JSON 负载协议，内置粘包/半包拆包（LengthFieldBasedFrameDecoder）、读空闲心跳检测（IdleStateHandler）、设备在线会话登记与 ACK 回写；
+- **MQTT 网关**：Eclipse Paho 客户端订阅设备主题（支持 + / # 通配符），断线自动重连，处理结果回发 ACK 主题；
+- **统一处理链路**：TCP 与 MQTT 共用 `DeviceMessageProcessor`，解析后复用现有 `batchInsertDeviceData` 入库，自动联动既有报警规则与 Redis 最新值缓存；
+- **运行状态接口**：`GET /iot/gateway/status` 返回 TCP 在线设备、MQTT 连接状态、收/存消息计数。
+
+### 设备上报格式（简化本地格式）
+
+```json
+{"type":"report","deviceId":"bed_001","productId":"pk_wkyl","deviceName":"1号床垫",
+ "services":[{"serviceId":"bed_services","properties":{"HeartRate":72,"BodyTemp":36.5},
+             "eventTime":"2026-08-12T10:30:00"}]}
+```
+
+> 兼容华为云 IoTDA 全量格式（`notify_data.header + body.services`）；心跳报文 `{"type":"ping"}` / `"ping"` 返回 `{"type":"pong"}`。设备必须已存在于 `device` 表（按 `iotId` 匹配）才会入库。
+
+### TCP 协议说明
+
+- 帧结构：`[4 字节大端长度 N][N 字节 UTF-8 JSON]`，默认监听端口 **18888**；
+- 设备连接后发送上报帧，网关处理完成回写 ACK 帧 `{"type":"ack","deviceId":"..."}`；
+- 超过 `reader-idle-seconds`（默认 120s）未收到数据将主动断开，设备需周期性心跳保活。
+
+### MQTT 说明
+
+- 需本地或局域网部署 EMQX / Mosquitto（默认 `tcp://127.0.0.1:1883`）；
+- 默认订阅 `wkyl/device/data`、`wkyl/device/+/report`，处理结果发布到 `wkyl/device/ack`；
+- 配置项见 `wkyl-admin` 的 `application.yml` 中 `iot.gateway.*`（支持环境变量覆盖）。
+
+### 配置项速览
+
+```yaml
+iot:
+  gateway:
+    enabled: true
+    tcp-enabled: true
+    tcp-port: 18888
+    reader-idle-seconds: 120
+    mqtt-enabled: true
+    mqtt-broker: tcp://127.0.0.1:1883
+    mqtt-topics: wkyl/device/data,wkyl/device/+/report
+    mqtt-ack-topic: wkyl/device/ack
+```
+
+### 单元测试
+
+```bash
+mvn -pl wkyl-nursing-platform -am test
+```
+
+覆盖：报文解析（华为/简化/心跳/非法）、EmbeddedChannel 粘包拆包与 ACK、空闲断开、在线登记、处理计数（Netty + MQTT 共用处理器）。
+
 ## 代码生成器改造
 
 已对 `wkyl-generator` 模块的 Velocity 模板进行以下改造：

@@ -147,6 +147,29 @@ huaweicloud:
   accessCode: ${HUAWEI_IOT_ACCESS_CODE:}
   queueName: DefaultQueue   #默认无需改动
 
+# IoT 本地接入网关（Netty TCP + MQTT）
+iot:
+  gateway:
+    # 总开关
+    enabled: true
+    # Netty TCP 接入开关与监听端口
+    tcp-enabled: true
+    tcp-port: 18888
+    tcp-boss-threads: 1
+    tcp-worker-threads: 0
+    # 读空闲秒数，超时断开设备连接（配合心跳保活）
+    reader-idle-seconds: 120
+    # MQTT 接入开关（需本地/局域网 EMQX 或 Mosquitto）
+    mqtt-enabled: true
+    mqtt-broker: tcp://127.0.0.1:1883
+    mqtt-client-id: wkyl-iot-gateway
+    mqtt-username: 
+    mqtt-password: 
+    mqtt-qos: 1
+    mqtt-topics: wkyl/device/data,wkyl/device/+/report
+    mqtt-ack-topic: wkyl/device/ack
+    mqtt-connect-timeout-seconds: 10
+
 # 阿里云OSS相关配置
 aliyun:
   oss:
